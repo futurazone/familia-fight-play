@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffb703" />
+    <meta name="screen-orientation" content="landscape" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Familia Fight" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Familia Fight — MVP</title>
+    <script type="module" crossorigin src="./assets/index-CtFu-Ji-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-_kwlvm8M.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="vignette"></div>
+      <div id="fx-layer" aria-hidden="true"></div>
+      <div id="flash-layer" aria-hidden="true"></div>
+      <!-- Caída espectacular: barras de cine, viñeta y sello de cámara lenta -->
+      <div id="cine-overlay" class="cine-overlay" aria-hidden="true">
+        <div class="cine-bar cine-bar-top"></div>
+        <div class="cine-bar cine-bar-bottom"></div>
+        <div class="cine-vignette"></div>
+        <div class="cine-stamp">
+          <span class="cine-stamp-main">🎬 ¡CAÍDA ESPECTACULAR!</span>
+          <span class="cine-stamp-sub">CÁMARA LENTA</span>
+        </div>
+      </div>
+
+      <!-- Aviso global del móvil del personaje (se ve en la ciudad y en Inicio) -->
+      <div id="phone-notify" class="phone-notify hidden" role="alert" aria-live="assertive">
+        <div class="phone-card">
+          <span class="phone-ico" aria-hidden="true">📱</span>
+          <span class="phone-body">
+            <span class="phone-top">
+              <span class="phone-app" id="phone-app">Móvil</span>
+              <span class="phone-when" id="phone-when">21:00</span>
+            </span>
+            <span class="phone-msg" id="phone-msg">¡Ya es de noche! Tienes que dormir 😴</span>
+          </span>
+          <span class="phone-actions">
+            <button type="button" id="btn-phone-sleep" class="phone-btn">🛏️ Dormir</button>
+            <button type="button" id="btn-phone-dismiss" class="phone-dismiss" aria-label="Cerrar aviso del móvil">✕</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- ===================== TU CUENTA (solo la cuenta de este dispositivo) ===================== -->
+      <section id="screen-profiles" class="screen hidden">
+        <div class="profiles-head">
+          <button id="btn-profiles-back" class="btn btn-ghost hidden" type="button">← Volver</button>
+          <div class="profiles-title-wrap">
+            <div class="kicker">FAMILIA FIGHT</div>
+            <h2 class="select-title" id="profiles-title">TU CUENTA</h2>
+          </div>
+          <div class="profiles-head-side"><span class="profiles-count" id="profiles-count"></span></div>
+        </div>
+        <div class="profiles-body">
+          <p class="profiles-sub" id="profiles-sub">Tu progreso se guarda en este dispositivo</p>
+          <div id="profiles-grid" class="profiles-grid account-grid" role="group" aria-label="Tu cuenta"></div>
+          <div class="account-actions">
+            <button type="button" id="btn-account-edit" class="btn btn-secondary btn-lg">
+              <span class="btn-main">✏️ Editar cuenta</span>
+              <span class="btn-sub">nombre · país · skin</span>
+            </button>
+            <button type="button" id="btn-account-tutorial" class="btn btn-tutorial btn-lg">
+              <span class="btn-main">🎓 Ver tutorial</span>
+              <span class="btn-sub">lucha · modos · ciudad</span>
+            </button>
+            <button type="button" id="btn-account-data" class="btn btn-data btn-lg">
+              <span class="btn-main">🗂️ Datos y copias</span>
+              <span class="btn-sub">copias · recuperar · sync · historial</span>
+            </button>
+            <button type="button" id="btn-account-delete" class="btn btn-danger btn-lg">
+              <span class="btn-main">🗑️ Borrar cuenta</span>
+              <span class="btn-sub">borra todo tu progreso</span>
+            </button>
+          </div>
+        </div>
+        <div id="profile-editor" class="profile-editor hidden" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title">
+          <div class="profile-editor-card">
+            <div class="profile-editor-head">
+              <h3 id="profile-editor-title" class="profile-editor-title">EDITAR CUENTA</h3>
+              <button type="button" id="btn-profile-editor-close" class="city-panel-close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="profile-fields-row">
+              <label class="profile-field" for="profile-name-input">
+                <span class="profile-field-label">NOMBRE</span>
+                <input
+                  id="profile-name-input"
+                  class="profile-name-input"
+                  type="text"
+                  maxlength="14"
+                  autocomplete="off"
+                  autocapitalize="words"
+                  spellcheck="false"
+                  placeholder="Tu nombre"
+                />
+              </label>
+              <label class="profile-field" for="profile-country-select">
+                <span class="profile-field-label">PAÍS</span>
+                <select id="profile-country-select" class="profile-name-input profile-country-select" autocomplete="country" aria-label="Elige tu país">
+                  <option value="">— Elige tu país —</option>
+                </select>
+              </label>
+            </div>
+            <div class="profile-skins-label">ELIGE TU SKIN <span>· será tu luchador en todos los modos</span></div>
+            <div id="profile-skins" class="profile-skins" role="radiogroup" aria-label="Skin de tu cuenta"></div>
+            <div id="profile-editor-error" class="profile-editor-error hidden" role="alert"></div>
+            <div class="profile-editor-actions">
+              <button type="button" id="btn-profile-cancel" class="btn btn-secondary btn-lg">Cancelar</button>
+              <button type="button" id="btn-profile-create" class="btn btn-primary btn-lg">
+                <span class="btn-main">✅ Guardar cambios</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="profile-delete" class="profile-delete hidden" role="alertdialog" aria-modal="true" aria-labelledby="profile-delete-title">
+          <div class="profile-delete-card">
+            <div id="profile-delete-icon" class="profile-delete-icon" aria-hidden="true">🗑️</div>
+            <h3 id="profile-delete-title" class="profile-delete-title">¿Borrar tu cuenta?</h3>
+            <p id="profile-delete-text" class="profile-delete-text"></p>
+            <div class="profile-editor-actions">
+              <button type="button" id="btn-profile-delete-cancel" class="btn btn-secondary btn-lg">Cancelar</button>
+              <button type="button" id="btn-profile-delete-confirm" class="btn btn-danger btn-lg">
+                <span class="btn-main">🗑️ Borrar cuenta</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- ===================== CENTRO DE DATOS: copias, recuperación, sincronización e historial ===================== -->
+        <div id="data-center" class="data-center hidden" role="dialog" aria-modal="true" aria-labelledby="data-center-title">
+          <div class="data-center-card">
+            <div class="data-center-head">
+              <div class="data-center-head-txt">
+                <div class="data-center-kicker">SISTEMA DE DATOS · DATOS INDEPENDIENTES POR PERFIL</div>
+                <h3 id="data-center-title" class="data-center-title">🗂️ Datos y copias</h3>
+              </div>
+              <button type="button" id="btn-data-close" class="city-panel-close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="data-sync-row">
+              <span class="data-sync-dot" id="data-sync-dot" aria-hidden="true"></span>
+              <span class="data-sync-main" id="data-sync-status">Sincronizado</span>
+              <span class="data-sync-detail" id="data-sync-detail"></span>
+            </div>
+            <div class="data-actions">
+              <button type="button" id="btn-data-sync" class="data-btn">🔄 Sincronizar</button>
+              <input
+                type="text"
+                id="data-backup-label"
+                class="data-backup-label"
+                maxlength="36"
+                autocomplete="off"
+                placeholder="Etiqueta (opcional)"
+                aria-label="Etiqueta de la copia de seguridad"
+              />
+              <button type="button" id="btn-data-backup" class="data-btn">💾 Crear copia</button>
+              <button type="button" id="btn-data-recover" class="data-btn">♻️ Recuperar última</button>
+              <button type="button" id="btn-data-export" class="data-btn">📤 Exportar</button>
+              <button type="button" id="btn-data-import" class="data-btn">📥 Importar</button>
+              <input type="file" id="data-import-file" class="hidden" accept="application/json,.json" />
+            </div>
+            <div id="data-feedback" class="data-feedback hidden" role="status" aria-live="polite"></div>
+            <div class="data-tabs" role="tablist" aria-label="Contenido del centro de datos">
+              <button type="button" id="data-tab-backups" class="data-tab active" role="tab" aria-selected="true" data-data-tab="backups">
+                💾 Copias <span class="data-tab-count" id="data-backups-count">0</span>
+              </button>
+              <button type="button" id="data-tab-history" class="data-tab" role="tab" aria-selected="false" data-data-tab="history">
+                🕘 Historial <span class="data-tab-count" id="data-history-count">0</span>
+              </button>
+            </div>
+            <div class="data-panel" id="data-panel-backups" role="tabpanel" aria-labelledby="data-tab-backups">
+              <div class="data-list" id="data-backups-list"></div>
+            </div>
+            <div class="data-panel hidden" id="data-panel-history" role="tabpanel" aria-labelledby="data-tab-history">
+              <div class="data-list" id="data-history-list"></div>
+            </div>
+            <div class="data-foot" id="data-storage-info">Datos aislados de este perfil</div>
+          </div>
+        </div>
+        <div id="data-confirm" class="data-confirm hidden" role="alertdialog" aria-modal="true" aria-labelledby="data-confirm-title">
+          <div class="data-confirm-card">
+            <div class="data-confirm-ico" id="data-confirm-ico" aria-hidden="true">⚠️</div>
+            <h3 id="data-confirm-title" class="data-confirm-title">¿Restaurar esta copia?</h3>
+            <p id="data-confirm-text" class="data-confirm-text"></p>
+            <div class="profile-editor-actions">
+              <button type="button" id="btn-data-confirm-cancel" class="btn btn-secondary btn-lg">Cancelar</button>
+              <button type="button" id="btn-data-confirm-ok" class="btn btn-primary btn-lg">
+                <span class="btn-main" id="data-confirm-ok-label">Restaurar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TUTORIAL OBLIGATORIO ===================== -->
+      <section id="screen-tutorial" class="screen hidden" aria-label="Tutorial">
+        <div class="tut-shell">
+          <div class="tut-top">
+            <div class="tut-brand">
+              <span class="tut-badge">🎓 TUTORIAL</span>
+              <span class="tut-step-label" id="tut-step-label">LECCIÓN 1 DE 8</span>
+            </div>
+            <div class="tut-progress" id="tut-progress" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+              <div class="tut-progress-fill" id="tut-progress-fill"></div>
+            </div>
+            <div class="tut-profile-pill" id="tut-profile-pill">
+              <span class="tut-profile-face" id="tut-profile-face"></span>
+              <span class="tut-profile-name" id="tut-profile-name">—</span>
+            </div>
+            <button type="button" id="btn-tutorial-express" class="tut-express" title="Tutorial exprés: salta las lecciones y ve a la práctica del primer combate">
+              ⚡ Práctica
+            </button>
+          </div>
+          <div class="tut-card">
+            <header class="tut-head">
+              <span class="tut-icon" id="tut-icon" aria-hidden="true">🥊</span>
+              <div class="tut-head-txt">
+                <div class="tut-kicker" id="tut-kicker">LECCIÓN 1</div>
+                <h2 class="tut-title" id="tut-title">Cómo se lucha</h2>
+              </div>
+              <div class="tut-dots" id="tut-dots" aria-hidden="true"></div>
+            </header>
+            <div class="tut-body" id="tut-body"></div>
+            <footer class="tut-foot">
+              <button type="button" id="btn-tutorial-prev" class="btn btn-secondary btn-lg">
+                <span class="btn-main">← Anterior</span>
+              </button>
+              <div class="tut-foot-hint" id="tut-foot-hint">Usa ← → o pulsa Siguiente</div>
+              <button type="button" id="btn-tutorial-next" class="btn btn-primary btn-xl">
+                <span class="btn-main">Siguiente →</span>
+              </button>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TÍTULO ===================== -->
+      <section id="screen-title" class="screen">
+        <div id="help-backdrop" class="help-backdrop hidden" aria-hidden="true"></div>
+        <div class="title-head">
+          <div class="logo-kicker">CIRCUITO DE LUCHA · TEMPORADA 1</div>
+          <h1 class="logo">FAMILIA <span>FIGHT</span></h1>
+          <div class="logo-sub">ARCADE DE LUCHA COMPETITIVO · MVP</div>
+        </div>
+
+        <div class="title-foot">
+          <div class="title-modes">
+            <div class="modes-title" id="modes-title">MODOS DE JUEGO</div>
+            <div class="title-actions">
+              <button id="btn-play-cpu" class="btn btn-primary btn-xl">
+                <span class="btn-main">▶ 1 JUGADOR</span>
+                <span class="btn-sub">libre · vs CPU</span>
+              </button>
+              <button id="btn-play-career" class="btn btn-career btn-lg">
+                <span class="btn-main">🥊 CARRERA</span>
+                <span class="btn-sub">5 circuitos · cinturones</span>
+              </button>
+              <button id="btn-play-league" class="btn btn-league btn-lg">
+                <span class="btn-main">🏆 LIGA</span>
+                <span class="btn-sub">10 equipos · 9 jornadas</span>
+              </button>
+              <button id="btn-play-online" class="btn btn-online btn-lg">
+                <span class="btn-main">🌐 ONLINE</span>
+                <span class="btn-sub">libre · 1 vs 1 por código</span>
+              </button>
+              <button id="btn-play-local" class="btn btn-secondary btn-lg">
+                <span class="btn-main">👥 2 JUGADORES</span>
+                <span class="btn-sub">libre · mismo dispositivo</span>
+              </button>
+              <button id="btn-play-training" class="btn btn-training btn-lg">
+                <span class="btn-main">🎯 ENTRENAMIENTO</span>
+                <span class="btn-sub">10 retos · marcas</span>
+              </button>
+            </div>
+          </div>
+          <div class="title-meta-row">
+            <div class="diff-row">
+              <span class="diff-label">CPU</span>
+              <div class="segmented" id="diff-toggle">
+                <button type="button" data-diff="easy">Fácil</button>
+                <button type="button" data-diff="normal" class="active">Normal</button>
+                <button type="button" data-diff="hard">Difícil</button>
+              </div>
+            </div>
+            <button id="btn-play-arcade" class="btn btn-arcade-mode" type="button" title="Modo Arcade: 6 combates seguidos, elige una mejora tras cada victoria">
+              <span class="btn-main">🎮 ARCADE</span>
+              <span class="btn-sub">6 combates · mejoras</span>
+            </button>
+            <button id="btn-city" class="btn btn-city" type="button" aria-label="Ir a la ciudad: casa, restaurante, gimnasio, tienda y edificio Familia Fight">
+              <span class="btn-main">🏙️ CIUDAD</span>
+              <span class="btn-sub">casa · comer · gym · tienda · Fight</span>
+            </button>
+          </div>
+          <details id="howto" class="howto">
+            <summary aria-label="¿Cómo se juega?">
+              <span class="howto-q" aria-hidden="true">?</span>
+              <span class="howto-title">¿Cómo se juega?</span>
+            </summary>
+            <div class="howto-body">
+              <p><b>Móvil/tablet:</b> <b>joystick izquierdo</b> (toca y arrastra donde quieras de la zona izquierda): ◀ ▶ moverte · ▲ arriba saltar (en diagonal salta hacia ese lado) · ▼ abajo agacharte. Botones derecha: 👊 puño · 🦵 patada · 🤼 agarre · 🛡️ bloquear · 🌀 esquivar.</p>
+              <p><b>Combos:</b> en el aire pulsa 🦵 = <b>patada voladora</b>; agachado pulsa 🦵 = <b>patada de arrastre</b>. Agachado esquivas el puñetazo (el puño pasa por encima y salta <b>¡ESQUIVADO!</b>); saltando esquivas la patada de arrastre.</p>
+              <p><b>Agarre:</b> pulsa <b>🤼 AGARRE</b> (o <b>R</b> en teclado; P2 con <b>U</b>) para agarrar al rival cuerpo a cuerpo y <b>lanzarlo hacia atrás por los aires</b>. Es <b>imbloqueable</b> (atrapa aunque esté bloqueando), pero falla si el rival está en el aire o te esquiva con el giro; si fallas te quedas vendido un instante.</p>
+              <p><b>Estilos de combate:</b> cada luchador pelea distinto. <b>Blaioto 💥 Agresivo</b> ataca sin descanso; <b>Trueno 🧠 Inteligente</b> esquiva, bloquea y contraataca; <b>Tigre 🛡️ Tanque</b> tiene 130 de vida, recibe menos daño y casi no retrocede; <b>Brisa ⚡ Ágil</b> corre y salta más, esquiva antes y usa voladoras y arrastres; y <b>Chispa 😈 Tramposo</b> usa una <b>trampa imbloqueable</b> (polvo a los ojos, golpe bajo o tirón) con recarga. El estilo se indica en el HUD y en la pantalla VS. Si juegas con Chispa, usa el botón <b>😈 TRAMPA</b> o la tecla <b>T</b> (P2: <b>O</b>).</p>
+              <p><b>Vida en la ciudad:</b> las calles de Ciudad Familia y Miami Fight están llenas de vida: vecinos con rutinas propias (trabajar, pasear, comprar, comer, entrenar, viajar, pasear al perro, correr…), tráfico con coches, taxis, motos, furgonetas y autobuses que respetan el semáforo, clima cambiante (sol, nubes, lluvia con paraguas y charcos, tormentas con rayos y truenos), sonidos ambientales y detalles como kiosco, terrazas, basura, palomas y luces. La pastilla de clima muestra el tiempo actual.</p>
+              <p><b>Público:</b> las gradas y los vecinos se vuelven locos al ganar un combate… y también <b>una vez por combate</b>, en el momento más emocionante (una gran caída, un combo o cuando alguien está contra las cuerdas).</p>
+              <p><b>Heridas y final:</b> los golpes fuertes (patada, voladora, arrastre, agarre) y los K.O. dejan <b>heridas visibles</b> en el personaje durante el combate (tirita, arañazo o moratón, hasta 4). La <b>escena cinematográfica</b> (cámara lenta, barras de cine y sello «¡CAÍDA ESPECTACULAR!») aparece al final del combate, con el <b>K.O. que decide el combate</b>, y las heridas siguen presentes. Si pierdes, tu contrincante se acerca a reírse de ti mientras estás en el suelo y el resultado te pregunta: <b>«¿Dejarás que tu contrincante te humille de esta manera?»</b> (si pides revancha y vuelves a perder, ya no podrás pedir otra).</p>
+              <p><b>Esquive:</b> pulsa <b>🌀 ESQUIVE</b> (o <b>Shift</b> en teclado) para dar una <b>vuelta completa</b> y esquivar el golpe mientras giras. Además, <b>solo el puñetazo</b> se puede cancelar con esquive a la vez (para esquivar justo después de lanzarlo).</p>
+              <p><b>Tu cuenta:</b> la primera vez que abres el juego se crea tu cuenta automáticamente y se guarda para siempre en este dispositivo con todo lo que haces (skin, ciudad, liga, monedas, objetos y carrera). Desde el botón <b>TU CUENTA</b> de arriba a la izquierda de Inicio puedes cambiar tu nombre, tu skin y tu país (el país es obligatorio al crear tu propia cuenta) o <b>borrar la cuenta</b> (con confirmación: se borra todo y se empieza de cero con una cuenta nueva). En <b>Tu cuenta</b> solo sale tu cuenta, nunca las cuentas de otras personas. En la <b>Casa</b> de la ciudad tu personaje entra en su habitación gamer (con tele, PS5 y escritorio de streaming), se tumba en la cama, duerme unos segundos y vuelve a salir. Siempre juegas con la skin de tu cuenta: en <b>1 JUGADOR</b> el rival sale al azar (puedes sortear otro con 🎲) y en <b>2 JUGADORES</b> P2 elige su skin.</p>
+              <p><b>Online 1 vs 1:</b> pulsa <b>🌐 ONLINE</b> en Inicio. Crea una sala y comparte el <b>código de 4 letras</b> (o únete con el que te den). Cada uno juega con la skin de su cuenta, el creador elige escenario y, cuando ambos pulsáis <b>¡LISTO!</b>, empieza el combate. El mismo joystick y botones táctiles.</p>
+              <p><b>Ciudad:</b> pulsa <b>🏙️ CIUDAD</b> en Inicio. La <b>Casa</b> (y el <b>Hotel</b> en Miami) está cerrada hasta que el <b>móvil</b> te avise a las 21:00: entonces podrás entrar y dormir hasta las 07:00 con la energía al máximo. Si no duermes tras el aviso, al cruzar las 07:00 o empezar una pelea de noche quedas <b>🥱 desvelado</b> (−20 % de daño) hasta dormir. Al salir de casa tu personaje cruza la calle caminando hasta el <b>Restaurante</b> y entra directo: se sienta a la mesa, el camarero le trae el menú diario («Aquí tienes tu menú diario.»), tú controlas la comida dándole mordiscos (botón 🍔 ¡Ñam! o ESPACIO/ENTER/J/K) hasta acabártelo y se va sin pagar: llenas la energía al 100% y pasa 1 hora. Después de salir del restaurante vuelve a cruzar la calle caminando hasta el <b>Gimnasio</b>, donde entras con tu botella de agua y controlas tú los ejercicios (mancuernas, dominadas, cinta de correr y pesas: −20 energía, 2 h) para ganar fuerza (+5 % de daño por nivel, máx. 10) y volver a la ciudad. En el paseo el personaje <b>esquiva a la gente y los objetos</b> de la acera. En la ciudad puedes cambiar el <b>estilo de tu habitación</b> (🛏️ clásica gamer o 🎀 aesthetic con espejo y maquillaje). La <b>Tienda</b> tiene cajera y 18 objetos: 6 poderes y 6 equipaciones de un solo uso por pelea (teclas Q/E o botones táctiles) y 6 bailes de victoria con dibujos de superpoderes y música propia; gana monedas con cada victoria fuera de la Liga (+5 $). El <b>Edificio Fight</b> vuelve a esta pantalla inicial. El reloj de la ciudad avanza solo (en la ciudad y en Inicio) y el móvil avisa a las 21:00. <b>Cada lucha terminada te baja 1 de fuerza</b> (mínimo 0) <b>y 15 de energía extra</b>: entrena, come y descansa entre luchas.</p>
+              <p><b>Carrera de luchador:</b> pulsa <b>🥊 CARRERA</b> en Inicio. Tu luchador empieza en el <b>Barrio</b> y sube por 5 circuitos (Barrio, Gimnasio, Templo, Gira Mundial y Leyenda) con 3 contratos cada uno: gana combates para conseguir <b>fans</b>, <b>bolsas de dinero</b> y el <b>cinturón</b> de cada circuito, mientras entrenas en la ciudad para cumplir el requisito de fuerza de los contratos más duros. Al ganar los 15 contratos te conviertes en <b>Campeón de Leyenda</b> y desbloqueas las <b>defensas del cinturón</b>.</p>
+              <p><b>Modo libre:</b> en <b>1 JUGADOR</b>, en la pantalla VS pulsa abajo <b>🕊️ Libre</b> para combatir sin energía, fuerza, desvelo, objetos ni desgaste de ciudad (los botones de Inicio muestran «libre» abajo). En <b>2 JUGADORES</b> y <b>ONLINE</b> el combate ya es siempre libre y se indica abajo.</p>
+              <p><b>Liga y Miami Fight:</b> pulsa <b>🏆 LIGA</b> y luego <b>EMPEZAR LIGA</b>: elige el nombre de tu equipo y aparecen los 10 equipos (el tuyo y 9 inventados). Se juegan <b>9 jornadas</b> todos contra todos en el <b>Gran Pabellón</b> (estadio exclusivo de la liga): cada jornada juegas tu combate contra un equipo rival (vs CPU) y los otros 4 resultados se simulan. <b>A Miami Fight solo se viaja al empezar la liga</b>: al poner el nombre de tu equipo, tu personaje se va al aeropuerto y el viaje se ve en una <b>escena cinematográfica en avión</b> (despegue, crucero sobre las nubes y aterrizaje; se puede saltar con Saltar ⏭). Vive en <b>Miami Fight hasta que acaba la liga</b>: allí tiene <b>Hotel de lujo</b> (descansar o dormir; al salir de la suite se va directamente al <b>gym del hotel</b> (interior de lujo con máquinas doradas, vistas al mar, sauna, toallas y araña), y del gym al <b>restaurante de lujo</b> a comer, y de ahí de vuelta a la ciudad), <b>Restaurante de lujo</b> (comer el menú diario) y el <b>Pabellón</b>, que es el <b>Gran Pabellón</b> de la Liga (donde ves la clasificación y juegas tu jornada de la Liga). Mientras la liga está en curso el Aeropuerto de Miami Fight no deja volver; al terminar las 9 jornadas puedes coger el avión de vuelta a Ciudad Familia o pulsar <b>🔄 NUEVA LIGA</b> para jugarla otra vez (todas las veces que quieras: cada liga nueva te vuelve a llevar al aeropuerto y a Miami Fight). En el Aeropuerto de Ciudad Familia, si no tienes liga en curso, el botón te lleva a empezar la Liga. Tu progreso y el nombre se guardan en el navegador.</p>
+              <p><b>Teclado (controles clásicos):</b> ← → mover · ↑ saltar · ↓ agacharse · J o F puñetazo · K o G patada · L o H bloquear · <b>R agarrar</b> · <b>T trampa</b> (Chispa) · Q/E objetos de la tienda · <b>Shift esquivar</b> (o A D · W · S · F G H · R · T · Shift).</p>
+              <p><b>Controles a tu gusto:</b> pulsa el botón <b>🎮</b> arriba a la derecha en Inicio para abrir <b>Controles</b>. Puedes usar los <b>Clásicos</b> (por defecto), el preset <b>Ratón</b> (<b>clic izquierdo = patada</b>, <b>clic derecho = puñetazo</b>, <b>coma (,) = agarre</b>) o pulsar cualquier control y asignarle la tecla o botón del ratón que quieras. Se guarda en el dispositivo.</p>
+              <p>En 2 jugadores: <b>P1</b> A D · W saltar · S agachar · F puñetazo · G patada · R agarrar · H bloquear · T trampa · Q/E objetos · Shift izq. esquivar &nbsp;|&nbsp; <b>P2</b> ← → · ↑ saltar · ↓ agachar · J puñetazo · K patada · L bloquear · U agarrar · O trampa · Shift der. esquivar. (P1 puede usar otro esquema con 🎮 Controles).</p>
+              <p><b>Estrategia:</b> si te bloquean un ataque quedas <b>desbalanceado</b> (puño 0,5 s · patada 0,75 s · arrastre 0,9 s · voladora 0,85 s) y el rival te castiga con <b>+25 % de daño</b>. Bloquear gasta <b>GUARDIA</b> (también mantener pulsado); si llega a 0, ¡ruptura y aturdimiento! Golpea la guardia rival para romperla y castiga con calma.</p>
+              <p><b>Combos del escenario:</b> el ring crea combos. Si golpeas a un rival mientras está arrancando un ataque es un <b>¡CONTRAATAQUE!</b> (+25 %); si lo pillas acorralado cerca de las cuerdas, <b>¡ESQUINA!</b> (+20 % y más empuje). Los golpes limpios seguidos dentro de la ventana suben el contador <b>¡COMBO xN!</b> en el HUD. La CPU también busca contraataques y aprieta más en la esquina. Las cuerdas del ring frenan el impacto sin rebotar al luchador. Todas las técnicas anteriores siguen disponibles: puño, patada, patada voladora, patada de arrastre, agarre, bloqueo, guardia, esquive y castigo.</p>
+              <p><b>Dificultad CPU:</b> en Inicio elige <b>Fácil</b>, <b>Normal</b> o <b>Difícil</b> antes de jugar; en Difícil la IA reacciona antes, bloquea y esquiva más, agarra más a quien bloquea y castiga cualquier fallo.</p>
+              <p>Gana 2 rondas. El bloqueo reduce el daño (chip) pero gasta guardia; si te bloquean un ataque quedas desbalanceado y el rival te castiga con +25 % de daño.</p>
+              <p><b>Rangos:</b> fuera de la liga (1 Jugador vs CPU, 2 Jugadores y Online; los combates de liga no cuentan) cada <b>victoria suma +1 punto</b> y cada <b>derrota resta −1</b> (sin bajar de 0). Subes de rango cada <b>10 puntos</b>: <b>Novato → Amateur → Profesional → Veterano → Experto → Leyenda → GOAT</b>. Si pierdes y bajas de puntos puedes descender de rango (p. ej. si te faltaban 4 victorias para subir y pierdes, te faltarán 5). Tu rango y su icono salen en tu cuenta y en la pantalla de resultado.</p>
+              <p><b>Racha y reto diario:</b> en Inicio y en el resultado ves tu <b>racha de victorias</b> y el <b>reto diario</b>: gana 2 o 3 combates fuera de la Liga en el día para completar el reto y reclamar <b>+15 $</b> desde Inicio. Tu racha se corta al perder, pero tu mejor racha queda guardada en tu cuenta. El <b>siguiente hito</b> (reto diario, siguiente rango o próxima racha) siempre está a la vista.</p>
+              <p><b>Modo Arcade «Camino al Cinturón»:</b> pulsa <b>🎮 ARCADE</b> en Inicio para encadenar <b>6 combates</b> en escenarios distintos (Barrio, Playa, Templo, Coliseo, Luna y Gran Final) con rivales cada vez más fuertes, sin ciudad ni desgaste. Tras cada victoria eliges <b>1 de 3 mejoras</b> (más daño, vida, robo de vida, crítico, golpes que atraviesan bloqueo, escudo o furia inicial) que se acumulan en la run y se aplican a las siguientes peleas. La Gran Final se juega con música épica. Al perder o completar la run verás tu <b>nota de pelea (S/A/B/C)</b>, puntuación, mejor combo y tus marcas guardadas; completar la run da <b>+25 $</b> extra. Pulsa <b>1, 2 o 3</b> para elegir mejora.</p>
+              <p><b>Ajustes y accesibilidad:</b> pulsa el botón <b>⚙️</b> arriba a la derecha en Inicio para activar la <b>interfaz sobria</b> (paneles oscuros de torneo sin tanto color pastel), el <b>texto grande</b>, <b>reducir movimiento</b> (menos animaciones y sacudidas de cámara) y los <b>volúmenes</b> de música y efectos. Si ya sabes jugar, en el tutorial pulsa <b>⚡ Práctica</b> para saltar directamente a la práctica del primer combate.</p>
+              <div id="howto-ranks" class="howto-ranks" aria-label="Rangos por victorias"></div>
+            </div>
+          </details>
+          <div class="title-copy">v0.7 · cuenta única, carrera, ciudad 3D, tienda, liga, online 1v1 y ajustes de accesibilidad</div>
+        </div>
+
+        <button id="btn-profile" class="profile-chip" type="button" aria-label="Abrir tu cuenta">
+          <span class="profile-chip-face" id="profile-chip-face"></span>
+          <span class="profile-chip-info">
+            <span class="profile-chip-kicker">TU CUENTA</span>
+            <span class="profile-chip-name" id="profile-chip-name">—</span>
+            <span class="profile-chip-rank" id="profile-chip-rank"></span>
+          </span>
+          <span class="profile-chip-switch">Ver ▾</span>
+        </button>
+        <div id="title-rank" class="title-rank hidden" aria-label="Progreso de rango">
+          <span id="title-rank-ico" class="rank-ico title-rank-ico" aria-hidden="true"></span>
+          <div class="title-rank-body">
+            <div class="title-rank-row">
+              <span id="title-rank-name" class="title-rank-name">Novato</span>
+              <span id="title-rank-left" class="title-rank-left">Faltan 10 partidos para Amateur</span>
+            </div>
+            <div id="title-rank-bar" class="title-rank-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+              <div id="title-rank-fill" class="title-rank-fill"></div>
+            </div>
+            <div id="title-rank-sub" class="title-rank-sub">0 de 10 · 0 pts de rango</div>
+          </div>
+        </div>
+        <div id="title-loop" class="title-loop hidden" aria-live="polite" aria-label="Racha y reto diario">
+          <div class="title-loop-row">
+            <span id="title-loop-streak" class="title-loop-streak">🔥 Empieza tu racha</span>
+            <span id="title-loop-daily" class="title-loop-daily">🎯 0/2</span>
+          </div>
+          <div id="title-loop-milestone" class="title-loop-milestone"></div>
+          <button type="button" id="btn-daily-claim" class="title-loop-claim hidden">Reclamar +15 $</button>
+        </div>
+        <button id="btn-settings-title" class="icon-btn settings-btn" aria-label="Ajustes de accesibilidad y sonido" title="Ajustes: interfaz sobria, texto grande, reducir movimiento y volumen">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+        <button id="btn-controls-title" class="icon-btn ctrl-btn" aria-label="Controles" title="Controles: clásicos, ratón o personalizados">
+          <span aria-hidden="true">🎮</span>
+        </button>
+        <button id="btn-sound-title" class="icon-btn sound-btn" aria-label="Sonido">🔊</button>
+        <button id="btn-fs-title" class="icon-btn fs-btn" aria-label="Pantalla completa" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <div id="ios-tip" class="ios-tip hidden" role="note">
+          📲 <span><b>iPhone:</b> Compartir → «Añadir a pantalla de inicio» para jugar a pantalla completa sin barras.</span>
+          <button id="btn-ios-tip-close" class="ios-tip-close" aria-label="Cerrar aviso">✕</button>
+        </div>
+        <!-- Emotes / bailes de celebración comprados en la tienda: también en la pantalla inicial -->
+        <div id="title-emote" class="title-emote hidden">
+          <div id="title-emote-now" class="title-emote-now hidden" role="status" aria-live="polite"></div>
+          <div id="title-emote-menu" class="title-emote-menu hidden" role="dialog" aria-label="Tus bailes de celebración"></div>
+          <button type="button" id="btn-emote-title" class="btn-emote" aria-label="Bailes de celebración" aria-expanded="false" title="Haz tus bailes de celebración de la tienda">
+            <span class="emote-ico" aria-hidden="true">💃</span>
+            <span class="emote-lbl">Bailar</span>
+            <span class="emote-arr" aria-hidden="true">▴</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== VS: TU SKIN CONTRA EL RIVAL (1J / 2J) ===================== -->
+      <section id="screen-select" class="screen hidden">
+        <div class="select-head">
+          <button id="btn-select-back" class="btn btn-ghost">← Atrás</button>
+          <div class="select-title-wrap">
+            <div class="kicker" id="select-mode-label">1 JUGADOR · VS CPU</div>
+            <h2 class="select-title" id="select-title">¡A LUCHAR!</h2>
+          </div>
+          <div class="vs-head-profile" id="vs-head-profile">
+            <span class="vs-head-face" id="vs-head-face"></span>
+            <span class="vs-head-info">
+              <span class="vs-head-tag">TU CUENTA</span>
+              <span class="vs-head-name" id="select-profile-name">—</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="select-foot vs-foot">
+          <div id="stage-picker" class="stage-picker" role="group" aria-label="Escenario"></div>
+          <div class="vs-arena" id="vs-arena">
+            <div class="vs-card vs-card-p1" id="vs-card-0">
+              <span class="vs-face" id="vs-face-0"></span>
+              <span class="vs-info">
+                <span class="vs-tag vs-tag-p1" id="vs-tag-0">TÚ</span>
+                <span class="vs-name" id="vs-name-0">—</span>
+                <span class="vs-sub" id="vs-sub-0"></span>
+              </span>
+            </div>
+            <div class="vs-badge" aria-hidden="true">VS</div>
+            <div class="vs-card vs-card-p2" id="vs-card-1">
+              <span class="vs-face" id="vs-face-1"></span>
+              <span class="vs-info">
+                <span class="vs-tag vs-tag-p2" id="vs-tag-1">RIVAL</span>
+                <span class="vs-name" id="vs-name-1">—</span>
+                <span class="vs-sub" id="vs-sub-1"></span>
+              </span>
+            </div>
+          </div>
+          <div id="vs-p2-picker" class="vs-p2-picker hidden">
+            <span class="vs-p2-label">SKIN DE P2</span>
+            <div id="vs-p2-skins" class="vs-p2-skins" role="group" aria-label="Elige la skin de P2"></div>
+          </div>
+          <div class="select-actions vs-actions">
+            <p class="select-hint" id="select-hint"></p>
+            <button id="btn-reroll-rival" class="btn btn-secondary btn-lg" type="button">
+              <span class="btn-main">🎲 Otro rival</span>
+              <span class="btn-sub">al azar</span>
+            </button>
+            <button id="btn-fight" class="btn btn-primary btn-xl">
+              <span class="btn-main">¡A LUCHAR!</span>
+            </button>
+            <button id="btn-free-mode" class="btn btn-ghost btn-lg free-toggle hidden" type="button" aria-pressed="false" title="Modo libre: sin energía, fuerza, objetos ni desgaste de ciudad">
+              <span class="btn-main">🕊️ Libre</span>
+              <span class="btn-sub">sin ciudad</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ONLINE (SALAS POR CÓDIGO) ===================== -->
+      <section id="screen-online" class="screen hidden">
+        <div class="online-head">
+          <button id="btn-online-back" class="btn btn-ghost">← Inicio</button>
+          <div class="select-title-wrap">
+            <div class="kicker" id="online-kicker">1 VS 1 ONLINE</div>
+            <h2 class="select-title" id="online-title">SALA ONLINE</h2>
+          </div>
+          <div class="online-net" id="online-net" role="status">● Conectando…</div>
+        </div>
+
+        <!-- Entrada: crear sala o unirse con código -->
+        <div id="online-entry" class="online-entry">
+          <div class="online-entry-card">
+            <div class="online-entry-info">
+              <h3>Juega con quien quieras, cada uno en su dispositivo</h3>
+              <p>Crea una sala y comparte el <b>código de 4 letras</b>; o escribe el código que te den. Cada uno juega con la skin de su cuenta: el anfitrión elige escenario, ¡y a luchar!</p>
+              <div id="online-notice" class="online-notice hidden" role="status"></div>
+            </div>
+            <div class="online-entry-actions">
+              <button id="btn-online-create" class="btn btn-primary btn-lg" type="button">
+                <span class="btn-main">➕ CREAR SALA</span>
+                <span class="btn-sub">te dan un código para compartir</span>
+              </button>
+              <div class="online-join-row">
+                <input
+                  id="online-code-input"
+                  class="online-code-input"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="4"
+                  placeholder="CÓDIGO"
+                  aria-label="Código de sala"
+                />
+                <button id="btn-online-join" class="btn btn-secondary btn-lg" type="button">
+                  <span class="btn-main">UNIRSE</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sala de espera / lobby -->
+        <div id="online-room" class="online-room hidden">
+          <div class="online-room-top">
+            <div class="online-code-card">
+              <div class="online-code-label">CÓDIGO DE SALA</div>
+              <div class="online-code" id="online-code">····</div>
+              <button id="btn-online-copy" class="btn btn-ghost btn-copy" type="button">📋 Copiar</button>
+            </div>
+            <div class="online-status-wrap">
+              <div class="online-room-status" id="online-room-status">Conectando…</div>
+              <div class="online-notice hidden" id="online-room-notice" role="status"></div>
+            </div>
+          </div>
+
+          <div id="online-seats" class="online-seats"></div>
+
+          <div class="online-room-grid">
+            <div class="online-pick-panel">
+              <div class="online-panel-title" id="online-pick-title">TU LUCHADOR · SKIN DE TU CUENTA</div>
+              <div class="online-my-char" id="online-my-char"></div>
+            </div>
+            <div class="online-stage-panel">
+              <div class="online-panel-title" id="online-stage-title">ESCENARIO</div>
+              <div class="online-stages" id="online-stages"></div>
+            </div>
+          </div>
+
+          <div class="online-room-foot">
+            <button id="btn-online-leave" class="btn btn-ghost" type="button">🚪 Salir de la sala</button>
+            <button id="btn-online-ready" class="btn btn-primary btn-xl" type="button">
+              <span class="btn-main" id="online-ready-main">✅ ¡LISTO!</span>
+              <span class="btn-sub" id="online-ready-sub">cuando ambos estéis listos empieza el combate</span>
+            </button>
+          </div>
+        </div>
+        <div class="online-free-row">
+          <span class="free-badge" id="online-free">🕊️ <b>Libre</b> · sin ciudad · sin energía ni desgaste</span>
+        </div>
+      </section>
+
+      <!-- ===================== CIUDAD 3D (casa, restaurante, gimnasio, tienda, edificio Fight) ===================== -->
+      <section id="screen-city" class="screen hidden">
+        <div class="city-head">
+          <div class="city-head-side city-head-left">
+            <button id="btn-city-back" class="btn btn-ghost" type="button">← Inicio</button>
+          </div>
+          <div class="select-title-wrap">
+            <div class="kicker" id="city-kicker">DÍA 1 · TARDE · 19:00</div>
+            <h2 class="select-title" id="city-title">CIUDAD FAMILIA</h2>
+          </div>
+          <div class="city-head-side city-head-right">
+            <div id="city-clock" class="city-clock">🌇 Día 1 · 19:00</div>
+          </div>
+        </div>
+
+        <div class="city-status">
+          <span class="city-pill">⚡ Energía <b id="city-energy-num">70</b>/100</span>
+          <span class="city-energy-bar" aria-hidden="true"><i id="city-energy-fill"></i></span>
+          <span id="city-weather" class="city-pill city-weather" data-weather="clear">☀️ Despejado</span>
+          <button type="button" id="btn-room-style" class="city-pill city-room-style" aria-label="Cambiar estilo de la habitación">🛏️ Habitación: Clásica</button>
+          <span id="city-tired" class="city-pill city-tired hidden" title="No dormiste tras el aviso del móvil: hasta que duermas, en combate atacarás más flojo (−20% daño)">🥱 Sin dormir · −20% daño</span>
+          <span class="city-pill">💪 Fuerza Nv. <b id="city-strength-num">0</b> · <span id="city-power-pct">+0% daño</span></span>
+          <span class="city-hint">Toca un edificio en 3D o su cartel · bonus en <b>1 JUGADOR</b> y <b>LIGA</b></span>
+        </div>
+
+        <div class="city-scene" aria-label="Lugares de la ciudad">
+          <button type="button" id="loc-home" class="city-place" aria-label="Casa: entrar en casa, tumbarse en la cama y dormir">
+            <span class="city-plate">
+              <span class="city-place-name">🏠 Casa</span>
+              <span class="city-place-sub" id="loc-home-sub">Entrar a casa · dormir</span>
+            </span>
+          </button>
+          <button type="button" id="loc-food" class="city-place" aria-label="Restaurante: entrar a comer el menú diario y salir sin pagar">
+            <span class="city-plate">
+              <span class="city-place-name">🍽️ Restaurante</span>
+              <span class="city-place-sub" id="loc-food-sub">Entrar a comer · energía al 100%</span>
+            </span>
+          </button>
+          <button type="button" id="loc-gym" class="city-place" aria-label="Gimnasio: entrar a entrenar mancuernas, dominadas, cinta y pesas">
+            <span class="city-plate">
+              <span class="city-place-name">🏋️ Gimnasio</span>
+              <span class="city-place-sub" id="loc-gym-sub">Entrar a entrenar · +5% daño / nivel</span>
+            </span>
+          </button>
+          <button type="button" id="loc-shop" class="city-place" aria-label="Tienda: entrar a comprar poderes, equipación y bailes">
+            <span class="city-plate">
+              <span class="city-place-name">🛍️ Tienda</span>
+              <span class="city-place-sub" id="loc-shop-sub">✨ Poderes · 🛡️ equipo · 💃 bailes</span>
+            </span>
+          </button>
+          <button type="button" id="loc-airport" class="city-place" aria-label="Aeropuerto: terminal abierta, vuelos próximamente">
+            <span class="city-plate">
+              <span class="city-place-name">✈️ Aeropuerto</span>
+              <span class="city-place-sub" id="loc-airport-sub">Vuelos próximamente</span>
+            </span>
+          </button>
+          <button type="button" id="loc-title" class="city-place" aria-label="Edificio Familia Fight: volver a la pantalla inicial">
+            <span class="city-plate">
+              <span class="city-place-name">🏢 Edificio Fight</span>
+              <span class="city-place-sub">Menú principal · 1J · Liga · Online</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="city-panel" class="city-panel hidden" role="dialog" aria-modal="true" aria-labelledby="city-panel-title">
+          <div class="city-panel-card">
+            <div class="city-panel-head">
+              <h3 id="city-panel-title" class="city-panel-title">Casa</h3>
+              <button type="button" id="btn-city-panel-close" class="city-panel-close" aria-label="Cerrar">✕</button>
+            </div>
+            <div id="city-panel-icon" class="city-panel-icon" aria-hidden="true">🏠</div>
+            <p id="city-panel-text" class="city-panel-text"></p>
+            <div id="city-panel-info" class="city-panel-info"></div>
+            <div id="city-feedback" class="city-feedback hidden" role="status"></div>
+            <div class="city-panel-actions">
+              <button type="button" id="btn-city-action" class="btn btn-primary btn-lg">
+                <span class="btn-main" id="city-action-main">Acción</span>
+                <span class="btn-sub" id="city-action-sub"></span>
+              </button>
+              <button type="button" id="btn-city-panel-back" class="btn btn-secondary btn-lg">
+                <span class="btn-main">← Volver a la ciudad</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="city-toast" class="city-toast hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ===================== CASA: HABITACIÓN (ENTRAR, DORMIR Y SALIR) ===================== -->
+      <section id="screen-house" class="screen hidden">
+        <div class="house-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">🏠</span>
+            <span class="house-chip-name" id="house-title">Tu habitación</span>
+          </div>
+          <button type="button" id="btn-house-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+        </div>
+      </section>
+
+      <!-- ===================== ESCALERAS: DEL HOTEL DE MIAMI FIGHT AL GYM ===================== -->
+      <section id="screen-stairs" class="screen hidden">
+        <div class="house-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">🪜</span>
+            <span class="house-chip-name" id="stairs-title">Bajando al gym del hotel</span>
+          </div>
+          <button type="button" id="btn-stairs-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+        </div>
+      </section>
+
+      <!-- ===================== CALLE: TRANSICIÓN DE CASA AL RESTAURANTE ===================== -->
+      <section id="screen-walk" class="screen hidden">
+        <div class="house-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">🚶</span>
+            <span class="house-chip-name" id="walk-title">De camino al restaurante</span>
+          </div>
+          <button type="button" id="btn-walk-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+        </div>
+      </section>
+
+      <!-- ===================== VUELO: ESCENA CINEMATOGRÁFICA DEL VIAJE EN AVIÓN ===================== -->
+      <section id="screen-flight" class="screen hidden" aria-label="Vuelo en avión">
+        <div class="house-head flight-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">✈️</span>
+            <span class="house-chip-name" id="flight-title">En vuelo</span>
+          </div>
+          <button type="button" id="btn-flight-skip" class="btn btn-ghost house-skip flight-skip">Saltar ⏭</button>
+        </div>
+        <div id="flight-stage" class="flight-stage phase-takeoff flight-miami flight-look-dusk">
+          <div class="flight-cabin">
+            <div class="flight-overhead">
+              <span class="flight-light"></span>
+              <span class="flight-light"></span>
+              <span class="flight-light"></span>
+              <span class="flight-sign" id="flight-sign">🔒 ABROCHADO</span>
+            </div>
+            <div class="flight-window">
+              <div class="flight-sky">
+                <div class="flight-stars"></div>
+                <div class="flight-sun"></div>
+                <div class="flight-clouds">
+                  <span class="flight-cloud fc1"></span>
+                  <span class="flight-cloud fc2"></span>
+                  <span class="flight-cloud fc3"></span>
+                  <span class="flight-cloud fc4"></span>
+                  <span class="flight-cloud fc5"></span>
+                  <span class="flight-cloud fc6"></span>
+                  <span class="flight-cloud fc7"></span>
+                  <span class="flight-cloud fc8"></span>
+                </div>
+                <div class="flight-sea"><span class="flight-sea-glint"></span></div>
+                <div class="flight-wing">
+                  <span class="flight-engine"></span>
+                  <span class="flight-wing-tip"></span>
+                  <span class="flight-wing-light"></span>
+                </div>
+              </div>
+              <div class="flight-glass"></div>
+            </div>
+            <div class="flight-seat">
+              <div class="flight-seat-back"></div>
+              <div class="flight-seat-headrest"></div>
+              <div class="flight-character">
+                <canvas
+                  id="flight-puppet"
+                  class="flight-puppet-canvas"
+                  width="560"
+                  height="640"
+                  aria-label="Tu personaje sentado en el avión"
+                ></canvas>
+              </div>
+              <div class="flight-tray">
+                <div class="flight-drink"><span></span></div>
+                <div class="flight-snack">🥨</div>
+                <div class="flight-pass">
+                  <b>FAMILIA AIR</b>
+                  <span id="flight-pass-dest">MIAMI FIGHT</span>
+                  <small>Puerta 1A · Business</small>
+                </div>
+              </div>
+            </div>
+            <div class="flight-cabin-glow"></div>
+          </div>
+          <div id="flight-phone" class="flight-phone" role="status" aria-live="polite">
+            <div class="phone-card">
+              <span class="phone-ico" aria-hidden="true">📱</span>
+              <span class="phone-body">
+                <span class="phone-top">
+                  <span class="phone-app" id="flight-phone-app">Móvil</span>
+                  <span class="phone-when" id="flight-phone-time">--:--</span>
+                </span>
+                <span class="phone-msg" id="flight-phone-msg">…</span>
+              </span>
+            </div>
+          </div>
+          <div class="flight-letterbox top"></div>
+          <div class="flight-letterbox bottom"></div>
+          <div class="flight-caption">
+            <span class="flight-caption-kicker">FAMILIA AIR · VUELO FF-001 · CÁMARA LENTA</span>
+            <strong id="flight-caption">🛫 ¡Despegando hacia Miami Fight!</strong>
+            <span class="flight-progress" aria-hidden="true"><i id="flight-progress-fill"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TIENDA: INTERIOR (CAJERA Y COMPRA DE PODERES, EQUIPACIÓN Y BAILES) ===================== -->
+      <section id="screen-store" class="screen hidden">
+        <div class="house-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">🛍️</span>
+            <span class="house-chip-name" id="store-title">Tienda</span>
+          </div>
+          <button type="button" id="btn-store-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+        </div>
+        <div id="store-hint" class="gym-controls store-hint" role="group" aria-label="Tienda">
+          <div class="gym-info">
+            <div class="gym-ex-row">
+              <span id="store-step" class="gym-ex-name">🚪 Entrando en la tienda</span>
+            </div>
+            <div id="store-prompt" class="gym-prompt">Acércate a la cajera para ver lo que venden…</div>
+          </div>
+        </div>
+        <div id="store-shop" class="store-shop hidden" role="dialog" aria-modal="true" aria-labelledby="store-shop-title">
+          <div class="store-shop-card">
+            <div class="store-shop-head">
+              <div class="store-cashier-avatar" aria-hidden="true">👩‍💼</div>
+              <div class="store-shop-headtext">
+                <div class="store-shop-kicker">CAJERA · TIENDA FAMILIA</div>
+                <h3 id="store-shop-title" class="store-shop-title">¿Qué necesitas para tu próxima pelea?</h3>
+                <p id="store-cashier-line" class="store-cashier-line">…</p>
+              </div>
+              <div class="store-coins" id="store-coins" aria-label="Monedas">🪙 0 $</div>
+              <button type="button" id="btn-store-close" class="icon-btn store-close" aria-label="Salir de la tienda">✕</button>
+            </div>
+            <div id="store-feedback" class="store-feedback hidden" role="status"></div>
+            <div id="store-groups" class="store-groups"></div>
+            <div class="store-shop-foot">
+              <span class="store-foot-note">Poderes y equipación: un uso por pelea (Q / E o botones). Bailes: se lucen al ganar.</span>
+              <button type="button" id="btn-store-leave" class="btn btn-secondary btn-lg">🚶 Salir de la tienda</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== GIMNASIO: INTERIOR (RUTINA CONTROLADA POR EL JUGADOR) ===================== -->
+      <section id="screen-gym" class="screen hidden">
+        <div class="house-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">🏋️</span>
+            <span class="house-chip-name" id="gym-title">Gimnasio</span>
+          </div>
+          <button type="button" id="btn-gym-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+        </div>
+        <div id="gym-controls" class="gym-controls" role="group" aria-label="Controles del gimnasio">
+          <div class="gym-info">
+            <div class="gym-ex-row">
+              <span id="gym-ex-name" class="gym-ex-name">📸 Plano: máquina de mancuernas</span>
+              <span id="gym-reps" class="gym-reps hidden">0 / 5</span>
+            </div>
+            <div id="gym-prompt" class="gym-prompt">Entrando en el gimnasio con tu botella de agua…</div>
+            <div id="gym-progress" class="gym-progress hidden"><div id="gym-progress-fill" class="gym-progress-fill"></div></div>
+          </div>
+          <button type="button" id="btn-gym-rep" class="gym-rep-btn hidden" aria-label="Hacer una repetición">
+            <span id="gym-rep-label">¡Curl!</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== RESTAURANTE: INTERIOR (COMER CONTROLADO POR EL JUGADOR Y SALIR SIN PAGAR) ===================== -->
+      <section id="screen-restaurant" class="screen hidden">
+        <div class="house-head">
+          <div class="house-chip">
+            <span class="house-chip-ico" aria-hidden="true">🍽️</span>
+            <span class="house-chip-name" id="restaurant-title">Restaurante</span>
+          </div>
+          <button type="button" id="btn-restaurant-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+        </div>
+        <div id="restaurant-controls" class="gym-controls restaurant-controls" role="group" aria-label="Controles del restaurante">
+          <div class="gym-info">
+            <div class="gym-ex-row">
+              <span id="restaurant-step" class="gym-ex-name">🍽️ Restaurante</span>
+              <span id="restaurant-bites" class="gym-reps hidden">0 / 4</span>
+            </div>
+            <div id="restaurant-prompt" class="gym-prompt">Entrando en el restaurante…</div>
+            <div id="restaurant-progress" class="gym-progress hidden"><div id="restaurant-progress-fill" class="gym-progress-fill"></div></div>
+          </div>
+          <button type="button" id="btn-restaurant-bite" class="gym-rep-btn restaurant-bite-btn hidden" aria-label="Dar un mordisco">
+            <span id="restaurant-bite-label">🍔 ¡Ñam!</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CARRERA DE LUCHADOR ===================== -->
+      <section id="screen-career" class="screen hidden">
+        <div class="career-head">
+          <div class="career-head-side career-head-left">
+            <button id="btn-career-back" class="btn btn-ghost" type="button">← Inicio</button>
+          </div>
+          <div class="select-title-wrap">
+            <div class="kicker" id="career-kicker">CARRERA DE LUCHADOR</div>
+            <h2 class="select-title" id="career-title">MI CARRERA</h2>
+          </div>
+          <div class="career-head-side career-head-right">
+            <button id="btn-career-city" class="btn btn-ghost" type="button">🏙️ Ciudad</button>
+          </div>
+        </div>
+        <div class="career-status" id="career-status" aria-label="Resumen de la carrera"></div>
+        <div class="career-body">
+          <div class="career-ladder" id="career-ladder" aria-label="Circuitos de la carrera"></div>
+          <div class="career-main">
+            <div class="career-card career-contract" id="career-contract"></div>
+            <div class="career-card career-history" id="career-history"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== MODO ENTRENAMIENTO (10 RETOS) ===================== -->
+      <section id="screen-training" class="screen hidden">
+        <div class="training-head">
+          <div class="training-head-side">
+            <button id="btn-training-back" class="btn btn-ghost" type="button">← Inicio</button>
+          </div>
+          <div class="select-title-wrap">
+            <div class="kicker" id="training-kicker">MODO ENTRENAMIENTO · 10 RETOS</div>
+            <h2 class="select-title" id="training-title">ENTRENAMIENTO</h2>
+          </div>
+          <div class="training-head-side training-head-right">
+            <span class="training-progress-pill" id="training-progress-pill">0/10 superados</span>
+          </div>
+        </div>
+        <div class="training-intro">
+          <span class="training-intro-ico" aria-hidden="true">🎯</span>
+          <p id="training-intro-text">Ponte a prueba en el ring: 10 retos con reglas especiales. Supera cada reto y mejora tu mejor marca. Tus marcas se guardan en tu cuenta.</p>
+        </div>
+        <div id="training-grid" class="training-grid" role="group" aria-label="Retos de entrenamiento"></div>
+      </section>
+
+      <!-- ===================== RESULTADO DEL ENTRENAMIENTO ===================== -->
+      <div id="training-result" class="training-result hidden" role="dialog" aria-modal="true" aria-labelledby="training-result-title">
+        <div class="training-result-card">
+          <div class="training-result-badge" id="training-result-badge" aria-hidden="true">🏆</div>
+          <div class="training-result-kicker" id="training-result-kicker">RETO SUPERADO</div>
+          <h3 class="training-result-title" id="training-result-title">…</h3>
+          <p class="training-result-goal" id="training-result-goal">…</p>
+          <div class="training-result-metric" id="training-result-metric">…</div>
+          <div class="training-result-record" id="training-result-record">…</div>
+          <div class="training-result-actions">
+            <button type="button" id="btn-training-retry" class="btn btn-primary btn-lg">🔁 Reintentar</button>
+            <button type="button" id="btn-training-list" class="btn btn-secondary btn-lg">🎯 Ver entrenamiento</button>
+            <button type="button" id="btn-training-home" class="btn btn-ghost btn-lg">🏠 Inicio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== LIGA / CAMPEONATO ===================== -->
+      <section id="screen-league" class="screen hidden">
+        <div class="league-head">
+          <div class="league-head-side league-head-left">
+            <button id="btn-league-back" class="btn btn-ghost" type="button">← Inicio</button>
+          </div>
+          <div class="select-title-wrap">
+            <div class="kicker" id="league-kicker">CAMPEONATO · 10 EQUIPOS · 9 JORNADAS</div>
+            <h2 class="select-title" id="league-title">LIGA FAMILIA FIGHT</h2>
+          </div>
+          <div class="league-head-side league-head-right">
+            <button id="btn-league-reset" class="btn btn-ghost league-reset" type="button" title="Reiniciar la liga desde el principio y cambiar el nombre del equipo">↺ Reiniciar liga</button>
+          </div>
+        </div>
+        <div id="league-intro" class="league-intro hidden">
+          <div class="league-intro-card">
+            <div class="league-intro-crest" aria-hidden="true">🏆</div>
+            <div class="league-intro-kicker">10 EQUIPOS · 9 JORNADAS · TE MUDAS A MIAMI FIGHT</div>
+            <h3 class="league-intro-title">CREA TU EQUIPO Y JUEGA LA LIGA</h3>
+            <p class="league-intro-text">
+              Ponle nombre a tu equipo y tu personaje se irá al aeropuerto para mudarse a <b>Miami Fight</b>, donde
+              vivirá hasta que acabe la liga. Allí podrás descansar en el hotel, comer, entrenar y jugar tus 9
+              combates en el Gran Pabellón. Los otros 4 partidos de cada jornada se juegan solos. Al terminar podrás
+              volver a Ciudad Familia o empezar una nueva liga tantas veces como quieras.
+            </p>
+            <div id="league-start-step" class="league-start-step">
+              <button id="btn-league-start" class="btn btn-primary btn-xl" type="button">
+                <span class="btn-main">🏆 EMPEZAR LIGA</span>
+                <span class="btn-sub">crea tu equipo, viaja a Miami Fight y disputa el campeonato</span>
+              </button>
+            </div>
+            <form id="league-name-form" class="league-name-form hidden" autocomplete="off" novalidate>
+              <label class="league-name-label" for="league-name-input">NOMBRE DE TU EQUIPO (máx. 18) · AL ACEPTAR VIAJAS A MIAMI FIGHT</label>
+              <div class="league-name-row">
+                <input
+                  id="league-name-input"
+                  class="league-name-input"
+                  type="text"
+                  maxlength="18"
+                  placeholder="Ej.: FAMILIA"
+                  autocomplete="off"
+                  autocapitalize="words"
+                  spellcheck="false"
+                  enterkeyhint="done"
+                  aria-describedby="league-name-error"
+                />
+                <button id="btn-league-name-ok" class="btn btn-primary btn-lg" type="submit">
+                  <span class="btn-main">✅ ¡A JUGAR!</span>
+                </button>
+              </div>
+              <div id="league-name-error" class="league-name-error hidden" role="alert"></div>
+              <button id="btn-league-name-back" class="btn btn-ghost league-name-back" type="button">← Atrás</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="league-layout" class="league-layout">
+          <div class="league-panel league-table-wrap">
+            <div class="league-panel-head">
+              <span>CLASIFICACIÓN</span>
+              <span id="league-progress">Jornada 1 / 9</span>
+            </div>
+            <div id="league-standings" class="league-standings"></div>
+          </div>
+          <div class="league-side">
+            <div id="league-next" class="league-next"></div>
+            <div class="league-panel league-fixtures-panel">
+              <div class="league-panel-head">
+                <span id="league-fixtures-title">JORNADA 1</span>
+                <span id="league-fixtures-sub">5 combates</span>
+              </div>
+              <div id="league-fixtures" class="league-fixtures"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== HUD DE COMBATE ===================== -->
+      <section id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="fighter-panel p1">
+            <div class="fp-row">
+              <span class="fp-tag p1" id="hud-tag-0">P1</span>
+              <span class="fp-name" id="hud-name-0">—</span>
+              <span id="hud-energy-0" class="fp-energy hidden" title="Energía: se gasta al luchar y esquivar; si llega a 0 te cansas">⚡ 100</span>
+              <span id="hud-sleepless-0" class="fp-energy fp-sleepless hidden" title="No dormiste tras el aviso del móvil: hasta que duermas, tus ataques pegan más flojo (−20% daño)">🥱 DESVELADO</span>
+            </div>
+            <div class="hp-wrap">
+              <div class="hp-ghost" id="hp-ghost-0"></div>
+              <div class="hp-fill" id="hp-fill-0"></div>
+            </div>
+            <div class="fp-meta">
+              <div class="pips" id="pips-0"></div>
+              <div class="meters">
+                <div class="guard-wrap" id="guard-wrap-0">
+                  <div class="guard-fill" id="guard-fill-0"></div>
+                  <span class="guard-label">GUARDIA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-box">
+            <div class="timer-round" id="hud-round">RONDA 1</div>
+            <div class="timer-num" id="hud-timer">45</div>
+          </div>
+
+          <div class="fighter-panel p2">
+            <div class="fp-row">
+              <span class="fp-name" id="hud-name-1">—</span>
+              <span class="fp-tag p2" id="hud-tag-1">P2</span>
+            </div>
+            <div class="hp-wrap">
+              <div class="hp-ghost" id="hp-ghost-1"></div>
+              <div class="hp-fill" id="hp-fill-1"></div>
+            </div>
+            <div class="fp-meta">
+              <div class="pips" id="pips-1"></div>
+              <div class="meters">
+                <div class="guard-wrap" id="guard-wrap-1">
+                  <div class="guard-fill" id="guard-fill-1"></div>
+                  <span class="guard-label">GUARDIA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-league" class="hud-league hidden">🏆 LIGA · JORNADA 1/9 · vs RIVAL</div>
+        <div id="hud-career" class="hud-career hidden">🥊 CARRERA · CONTRATO · vs RIVAL</div>
+        <div id="hud-arcade" class="hud-arcade hidden">🎮 ARCADE · PELEA 1/6 · vs RIVAL</div>
+        <div id="commentary" class="commentary" role="status" aria-live="polite">
+          <span class="commentary-tag">🎙️ Comentarista</span>
+          <span id="commentary-text" class="commentary-text"></span>
+        </div>
+        <div id="banner" class="banner"></div>
+        <div id="combo-hud" class="combo-hud hidden" role="status" aria-live="polite"></div>
+        <div id="combo-0" class="combo-pop combo-left"></div>
+        <div id="combo-1" class="combo-pop combo-right"></div>
+
+        <button id="btn-pause" class="pause-btn" aria-label="Pausa">❚❚</button>
+        <div id="kb-hint" class="kb-hint hidden"></div>
+      </section>
+
+      <!-- ===================== AYUDAS DEL TUTORIAL EN EL PRIMER COMBATE ===================== -->
+      <div id="tutorial-fight" class="tut-fight hidden" role="status" aria-live="polite">
+        <div class="tut-fight-head">
+          <span class="tut-fight-badge">🎓 PRÁCTICA GUIADA</span>
+          <span class="tut-fight-count" id="tut-fight-count">1 / 7</span>
+          <div class="tut-fight-dots" id="tut-fight-dots" aria-hidden="true"></div>
+        </div>
+        <div class="tut-fight-card">
+          <span class="tut-fight-ico" id="tut-fight-ico" aria-hidden="true">🏃</span>
+          <div class="tut-fight-txt">
+            <div class="tut-fight-title" id="tut-fight-title">¡Muévete por el ring!</div>
+            <div class="tut-fight-sub" id="tut-fight-sub">Muévete a la izquierda o a la derecha.</div>
+          </div>
+          <div class="tut-fight-keys" id="tut-fight-keys"></div>
+        </div>
+      </div>
+
+      <!-- ===================== HUD DEL MODO ENTRENAMIENTO ===================== -->
+      <div id="training-fight" class="training-fight hidden" role="status" aria-live="polite">
+        <div class="training-fight-head">
+          <span class="training-fight-badge">🎯 ENTRENAMIENTO</span>
+          <span class="training-fight-level" id="training-fight-level">NORMAL</span>
+        </div>
+        <div class="training-fight-card">
+          <span class="training-fight-ico" id="training-fight-ico" aria-hidden="true">🧍</span>
+          <div class="training-fight-txt">
+            <div class="training-fight-name" id="training-fight-name">El último en pie</div>
+            <div class="training-fight-goal" id="training-fight-goal">Gana por K.O. y sé el último luchador en pie.</div>
+          </div>
+          <div class="training-fight-right">
+            <div class="training-fight-progress" id="training-fight-progress">K.O. en 60 s</div>
+            <div class="training-fight-time" id="training-fight-time">⏱️ 60 s</div>
+            <div class="training-fight-bar"><i id="training-fight-bar-fill"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== CONTROLES TÁCTILES ===================== -->
+      <section id="touch-controls" class="hidden" aria-label="Controles táctiles">
+        <!-- Joystick virtual estilo Brawl Stars: toca y arrastra en la zona izquierda -->
+        <div id="joystick-zone" class="joystick-zone" aria-label="Joystick de movimiento"></div>
+        <div id="joystick-home" class="joy joy-home" aria-hidden="true">
+          <div class="joy-ring"></div>
+          <div class="joy-hint joy-hint-up"><span class="joy-arrow">▲</span><span class="joy-txt">SALTAR</span></div>
+          <div class="joy-hint joy-hint-down"><span class="joy-txt">AGACHAR</span><span class="joy-arrow">▼</span></div>
+          <div class="joy-hint joy-hint-left"><span class="joy-arrow">◀</span></div>
+          <div class="joy-hint joy-hint-right"><span class="joy-arrow">▶</span></div>
+          <div class="joy-knob"><span class="joy-knob-dot"></span></div>
+        </div>
+        <div id="joystick-active" class="joy joy-active" aria-hidden="true"></div>
+        <div class="tc-actions">
+          <div class="tc-items">
+            <button type="button" class="tbtn tbtn-item tbtn-power hidden" data-action="itemPower" id="tbtn-item-power" aria-label="Usar poder de la tienda (Q)">
+              <span class="tbtn-ico" id="tbtn-item-power-ico">✨</span>
+              <span class="tbtn-lbl" id="tbtn-item-power-lbl">PODER</span>
+            </button>
+            <button type="button" class="tbtn tbtn-item tbtn-gear hidden" data-action="itemGear" id="tbtn-item-gear" aria-label="Usar equipación de la tienda (E)">
+              <span class="tbtn-ico" id="tbtn-item-gear-ico">🛡️</span>
+              <span class="tbtn-lbl" id="tbtn-item-gear-lbl">EQUIPO</span>
+            </button>
+          </div>
+          <div class="tc-main">
+            <button type="button" class="tbtn tbtn-dodge" data-action="dodge" id="tbtn-dodge" aria-label="Esquivar">
+              <span class="tbtn-ico">🌀</span>
+              <span class="tbtn-lbl">ESQUIVE</span>
+            </button>
+            <button type="button" class="tbtn tbtn-block" data-action="block" aria-label="Bloquear">
+              <span class="tbtn-ico">🛡️</span>
+              <span class="tbtn-lbl">BLOQ</span>
+            </button>
+            <button type="button" class="tbtn tbtn-grab" data-action="grab" id="tbtn-grab" aria-label="Agarrar y lanzar hacia atrás">
+              <span class="tbtn-ico">🤼</span>
+              <span class="tbtn-lbl">AGARRE</span>
+            </button>
+            <button type="button" class="tbtn tbtn-cheat hidden" data-action="cheat" id="tbtn-cheat" aria-label="Trampa: polvo a los ojos, golpe bajo o tirón" title="Trampa del estilo Tramposo (solo Chispa)">
+              <span class="tbtn-ico">😈</span>
+              <span class="tbtn-lbl">TRAMPA</span>
+            </button>
+            <button type="button" class="tbtn tbtn-punch" data-action="punch" aria-label="Puñetazo">
+              <span class="tbtn-ico">👊</span>
+              <span class="tbtn-lbl">PUÑO</span>
+            </button>
+            <button type="button" class="tbtn tbtn-kick" data-action="kick" aria-label="Patada">
+              <span class="tbtn-ico">🦵</span>
+              <span class="tbtn-lbl">PATADA</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== OVERLAY PAUSA ===================== -->
+      <div id="overlay-pause" class="overlay hidden">
+        <div class="panel overlay-card">
+          <div class="overlay-kicker" id="pause-kicker">TELÓN</div>
+          <h3 class="overlay-title" id="pause-title">PAUSA</h3>
+          <p class="pause-note hidden" id="pause-note">La partida sigue en curso mientras este menú está abierto.</p>
+          <div class="overlay-actions">
+            <button id="btn-resume" class="btn btn-primary">▶ Reanudar</button>
+            <button id="btn-restart" class="btn btn-secondary">↺ Reiniciar</button>
+            <button id="btn-pause-sound" class="btn btn-secondary">🔊 Sonido: ON</button>
+            <button id="btn-fullscreen" class="btn btn-secondary">⛶ Pantalla completa</button>
+            <button id="btn-quit" class="btn btn-ghost">Salir a Inicio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== OVERLAY RESULTADO ===================== -->
+      <div id="overlay-result" class="overlay hidden">
+        <div class="panel overlay-card result-card">
+          <div class="overlay-kicker" id="result-kicker">FIN DEL COMBATE</div>
+          <div class="result-face" id="result-face"></div>
+          <h3 class="overlay-title" id="result-title">¡GANA RAYO!</h3>
+          <div class="result-sub" id="result-sub"></div>
+          <div id="result-taunt" class="result-taunt hidden" role="status"></div>
+          <div id="result-rank" class="result-rank hidden"></div>
+          <div id="result-loop" class="result-loop hidden"></div>
+          <div class="overlay-actions row">
+            <button id="btn-result-league" class="btn btn-primary hidden">🏆 Ver liga</button>
+            <button id="btn-revenge" class="btn btn-primary">⚡ Revancha</button>
+            <button id="btn-change" class="btn btn-secondary">Cambiar luchadores</button>
+            <button id="btn-result-title" class="btn btn-ghost">Inicio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  <!-- ===================== MODO ARCADE: MEJORAS ENTRE COMBATES Y RESUMEN DE LA RUN ===================== -->
+  <div id="arcade-overlay" class="arcade-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="arcade-title">
+    <div class="arcade-card">
+      <div class="arcade-kicker" id="arcade-kicker">CAMINO AL CINTURÓN</div>
+      <h3 class="arcade-title" id="arcade-title">…</h3>
+      <p class="arcade-sub" id="arcade-sub"></p>
+      <div class="arcade-meta" id="arcade-meta"></div>
+      <div class="arcade-body" id="arcade-body"></div>
+      <div class="arcade-actions" id="arcade-actions"></div>
+    </div>
+  </div>
+
+  <!-- ===================== AJUSTES DE ACCESIBILIDAD, CONFORT Y VOLUMEN ===================== -->
+  <div id="settings-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-card">
+      <div class="settings-head">
+        <div>
+          <div class="kicker" id="settings-kicker">AJUSTES DEL DISPOSITIVO</div>
+          <h3 id="settings-title" class="settings-title">⚙️ Ajustes</h3>
+        </div>
+        <button type="button" id="btn-settings-close" class="city-panel-close" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="settings-sub" id="settings-sub">
+        Idioma, calidad gráfica, contraste, interfaz sobria, texto, movimiento y volumen. Se aplica al instante en este
+        dispositivo y no cambia tu cuenta ni tu progreso.
+      </p>
+      <div class="settings-list">
+        <label class="settings-row" for="set-language">
+          <span class="settings-row-txt">
+            <b id="set-language-label">Idioma</b>
+            <small id="set-language-desc">Idioma de los menús y textos principales de la interfaz.</small>
+          </span>
+          <select id="set-language" class="settings-select" aria-label="Idioma">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="settings-row" for="set-quality">
+          <span class="settings-row-txt">
+            <b id="set-quality-label">Calidad gráfica</b>
+            <small id="set-quality-desc">Alta: máxima nitidez y sombras. Media: equilibrada. Baja: más fluida.</small>
+          </span>
+          <select id="set-quality" class="settings-select" aria-label="Calidad gráfica">
+            <option value="high" id="set-quality-high">Alta</option>
+            <option value="medium" id="set-quality-medium">Media</option>
+            <option value="low" id="set-quality-low">Baja</option>
+          </select>
+        </label>
+        <label class="settings-row">
+          <span class="settings-row-txt">
+            <b id="set-contrast-label">Alto contraste</b>
+            <small id="set-contrast-desc">Refuerza textos, bordes y paneles para que todo se lea mejor.</small>
+          </span>
+          <input type="checkbox" id="set-contrast" />
+        </label>
+        <label class="settings-row">
+          <span class="settings-row-txt">
+            <b id="set-sober-label">Interfaz sobria</b>
+            <small id="set-sober-desc">Paneles oscuros y aspecto de torneo, sin tanto color pastel. Los personajes y escenarios 3D no cambian.</small>
+          </span>
+          <input type="checkbox" id="set-sober" />
+        </label>
+        <label class="settings-row">
+          <span class="settings-row-txt">
+            <b id="set-big-text-label">Texto grande</b>
+            <small id="set-big-text-desc">Aumenta el tamaño de menús, botones, ayuda y resultados para leerlos mejor.</small>
+          </span>
+          <input type="checkbox" id="set-big-text" />
+        </label>
+        <label class="settings-row">
+          <span class="settings-row-txt">
+            <b id="set-reduce-motion-label">Reducir movimiento</b>
+            <small id="set-reduce-motion-desc">Menos animaciones de interfaz y sacudidas de cámara más suaves.</small>
+          </span>
+          <input type="checkbox" id="set-reduce-motion" />
+        </label>
+        <label class="settings-row" for="set-music">
+          <span class="settings-row-txt">
+            <b id="set-music-label">Volumen de música</b>
+            <small id="set-music-desc">Música de Inicio, bailes y revancha.</small>
+          </span>
+          <span class="settings-range-wrap">
+            <input type="range" id="set-music" min="0" max="100" step="5" value="80" />
+            <span class="settings-range-val" id="set-music-val">80%</span>
+          </span>
+        </label>
+        <label class="settings-row" for="set-sfx">
+          <span class="settings-row-txt">
+            <b id="set-sfx-label">Volumen de efectos</b>
+            <small id="set-sfx-desc">Golpes, ambiente de la ciudad y avisos.</small>
+          </span>
+          <span class="settings-range-wrap">
+            <input type="range" id="set-sfx" min="0" max="100" step="5" value="90" />
+            <span class="settings-range-val" id="set-sfx-val">90%</span>
+          </span>
+        </label>
+      </div>
+      <div class="settings-foot">
+        <span class="settings-foot-note" id="settings-foot-note">Se aplican al instante. Puedes restablecer los valores por defecto cuando quieras.</span>
+        <button type="button" id="btn-settings-reset" class="btn btn-secondary">Restablecer</button>
+        <button type="button" id="btn-settings-done" class="btn btn-primary">Hecho</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== AJUSTES DE CONTROLES (CLÁSICOS / RATÓN / PERSONALIZADOS) ===================== -->
+  <div id="controls-modal" class="controls-modal hidden" role="dialog" aria-modal="true" aria-labelledby="controls-title">
+    <div class="controls-card">
+      <div class="controls-head">
+        <div>
+          <div class="kicker">AJUSTES DEL DISPOSITIVO</div>
+          <h3 id="controls-title" class="controls-title">CONTROLES</h3>
+        </div>
+        <button type="button" id="btn-controls-close" class="city-panel-close" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="controls-sub">
+        Por defecto están los controles clásicos de siempre (F puñetazo · G patada · R agarre). Elige el estilo Ratón
+        (clic izquierdo patada · clic derecho puñetazo · coma agarre) o pulsa cualquier control para cambiarlo por la
+        tecla o botón del ratón que quieras. Se guarda en este dispositivo.
+      </p>
+      <div class="controls-presets">
+        <button type="button" id="btn-controls-classic" class="btn btn-secondary controls-preset-btn">⌨️ Clásicos</button>
+        <button type="button" id="btn-controls-mouse" class="btn btn-secondary controls-preset-btn">🖱️ Ratón</button>
+        <span id="controls-active-preset" class="controls-active">Activo: Clásicos</span>
+      </div>
+      <div id="controls-list" class="controls-list"></div>
+      <div id="controls-listening" class="controls-listening hidden" role="status" aria-live="polite">
+        <span id="controls-listening-text">Pulsa una tecla o haz clic…</span>
+        <button type="button" id="btn-controls-cancel" class="btn btn-ghost controls-cancel-btn">Cancelar</button>
+      </div>
+      <div class="controls-foot">
+        <span class="controls-note">P2 en 2 jugadores: ← → · ↑ · ↓ · J puñetazo · K patada · L bloq · U agarre · O trampa · Shift der.</span>
+        <button type="button" id="btn-controls-done" class="btn btn-primary btn-lg">✅ Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== AVISO: GIRAR MÓVIL (solo táctil en vertical) ===================== -->
+  <div id="rotate-overlay" class="rotate-overlay" role="alertdialog" aria-label="Girar el dispositivo">
+    <div class="rotate-card">
+      <div class="rotate-phone" aria-hidden="true"><span class="rotate-phone-notch"></span></div>
+      <div class="rotate-kicker">FAMILIA FIGHT</div>
+      <h2 class="rotate-title">GIRA EL MÓVIL</h2>
+      <p class="rotate-text">Pon el dispositivo en <b>horizontal</b> para jugar.</p>
+      <p class="rotate-sub">El juego está pensado para pantalla apaisada.</p>
+    </div>
+  </div>
+
+  </body>
+</html>
