@@ -17,10 +17,74 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Familia Fight — MVP</title>
-    <script type="module" crossorigin src="./assets/index-CtFu-Ji-.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-_kwlvm8M.css">
+    <style>#boot-screen{z-index:3000;color:#fff;opacity:1;background:#04050f;justify-content:center;align-items:center;transition:opacity .42s;display:flex;position:fixed;inset:0;overflow:hidden}#boot-screen.boot-done{opacity:0;pointer-events:none}#boot-screen.hidden{display:none!important}#boot-screen .boot-art{object-fit:cover;object-position:center 42%;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;width:100%;height:100%;animation:12s ease-out both bootDrift;position:absolute;inset:0}#boot-screen:after{content:"";pointer-events:none;background:linear-gradient(#04050f42 0%,#04050f00 20% 54%,#04050fd6 100%);position:absolute;inset:0}#boot-screen .boot-ui{z-index:2;width:min(680px,100% - 44px);margin:0 auto calc(36px + env(safe-area-inset-bottom,0px));text-align:center;flex-direction:column;align-self:flex-end;align-items:center;gap:8px;display:flex;position:relative}#boot-screen .boot-logo{letter-spacing:.04em;color:#ffe14d;-webkit-text-stroke:3px #2b1c14;paint-order:stroke fill;text-shadow:0 5px #2b1c148c,0 10px 24px #0000008c;margin-bottom:2px;font-family:Lilita One,Arial Black,Impact,sans-serif;font-size:clamp(1.75rem,7vw,3.1rem);font-weight:900;line-height:.95}#boot-screen .boot-logo span{color:#ff8a3d}#boot-screen .boot-label{letter-spacing:.22em;text-transform:uppercase;color:#fff7e6;text-shadow:0 2px 6px #000c;font-family:Fredoka,system-ui,-apple-system,Segoe UI,sans-serif;font-size:clamp(.72rem,1.8vw,.92rem);font-weight:700}#boot-screen .boot-bar{background:#080a1cb8;border:2px solid #fff7e6d9;border-radius:999px;width:100%;height:12px;position:relative;overflow:hidden;box-shadow:0 4px #00000059,0 0 22px #ff8a1f59}#boot-screen .boot-bar-fill{transform-origin:0;background:linear-gradient(90deg,#ffd23f 0%,#ff8a1f 55%,#ff5c63 100%);animation:2.4s cubic-bezier(.22,.8,.28,1) forwards bootFill;position:absolute;inset:0;transform:scaleX(0)}#boot-screen .boot-bar-fill:after{content:"";background:linear-gradient(90deg,#fff0,#ffffff8c,#fff0);animation:1.6s ease-in-out infinite bootShine;position:absolute;inset:0;transform:translate(-100%)}#boot-screen.boot-done .boot-bar-fill{transition:transform .3s ease-out;animation:none;transform:scaleX(1)}@keyframes bootFill{0%{transform:scaleX(0)}55%{transform:scaleX(.58)}to{transform:scaleX(.86)}}@keyframes bootShine{0%{transform:translate(-100%)}to{transform:translate(220%)}}@keyframes bootDrift{0%{transform:scale(1.06)}to{transform:scale(1)}}@media (prefers-reduced-motion:reduce){#boot-screen .boot-art,#boot-screen .boot-bar-fill,#boot-screen .boot-bar-fill:after{animation:none}#boot-screen .boot-bar-fill{transform:scaleX(.9)}}</style>
+    <script type="module" crossorigin src="./assets/index-_uJkjdoN.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BHh5hDw_.js">
+    <link rel="modulepreload" crossorigin href="./assets/gym-B21ezmCa.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BXwQZ0Uu.css">
+    <link rel="stylesheet" crossorigin href="./assets/fonts-Yu0GrB7f.css">
   </head>
   <body>
+    <!-- ===================== PANTALLA DE CARGA (IMAGEN CINEMATOGRÁFICA + BARRA) ===================== -->
+    <div id="boot-screen" role="status" aria-live="polite" aria-label="Cargando Familia Fight">
+      <img class="boot-art" src="./loading-fight.svg" alt="" draggable="false" />
+      <div class="boot-ui">
+        <div class="boot-logo" aria-hidden="true">FAMILIA <span>FIGHT</span></div>
+        <div class="boot-label" id="boot-label">CARGANDO…</div>
+        <div
+          class="boot-bar"
+          id="boot-progress"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Cargando"
+        >
+          <div class="boot-bar-fill" id="boot-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var boot = document.getElementById('boot-screen');
+        if (!boot) return;
+        // Texto de carga en el idioma guardado o, si aún no hay ajustes, según el idioma del navegador
+        try {
+          var raw = localStorage.getItem('ff-settings-v1');
+          var lang = raw ? JSON.parse(raw).language : null;
+          if (lang !== 'es' && lang !== 'en') {
+            var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+            lang = String(nav).toLowerCase().indexOf('en') === 0 ? 'en' : 'es';
+          }
+          if (lang === 'en') {
+            var lbl = document.getElementById('boot-label');
+            var pb = document.getElementById('boot-progress');
+            if (lbl) lbl.textContent = 'LOADING…';
+            if (pb) pb.setAttribute('aria-label', 'Loading');
+            boot.setAttribute('aria-label', 'Loading Familia Fight');
+          }
+        } catch (e) {}
+        var finished = false;
+        window.__ffFinishBoot = function () {
+          if (finished) return;
+          finished = true;
+          var pb = document.getElementById('boot-progress');
+          if (pb) pb.setAttribute('aria-valuenow', '100');
+          boot.classList.add('boot-done');
+          setTimeout(function () {
+            boot.classList.add('hidden');
+            boot.setAttribute('aria-hidden', 'true');
+          }, 520);
+        };
+        // Si el arranque falla (p. ej. sin WebGL), no dejar la pantalla de carga bloqueando
+        window.addEventListener('error', function () {
+          if (!finished) setTimeout(window.__ffFinishBoot, 900);
+        });
+        setTimeout(function () {
+          if (!finished) window.__ffFinishBoot();
+        }, 15000);
+      })();
+    </script>
     <div id="app">
       <canvas id="game-canvas"></canvas>
       <div id="vignette"></div>
@@ -249,9 +313,12 @@
       <section id="screen-title" class="screen">
         <div id="help-backdrop" class="help-backdrop hidden" aria-hidden="true"></div>
         <div class="title-head">
-          <div class="logo-kicker">CIRCUITO DE LUCHA · TEMPORADA 1</div>
+          <div class="logo-kicker">Inicio</div>
           <h1 class="logo">FAMILIA <span>FIGHT</span></h1>
-          <div class="logo-sub">ARCADE DE LUCHA COMPETITIVO · MVP</div>
+          <button id="btn-quick-play" class="btn btn-quick" type="button" title="Entra directo a una pelea sin pasar por menús">
+            <span class="btn-main">⚡ JUGAR RÁPIDO</span>
+            <span class="btn-sub">directo a la pelea</span>
+          </button>
         </div>
 
         <div class="title-foot">
@@ -293,13 +360,12 @@
                 <button type="button" data-diff="hard">Difícil</button>
               </div>
             </div>
-            <button id="btn-play-arcade" class="btn btn-arcade-mode" type="button" title="Modo Arcade: 6 combates seguidos, elige una mejora tras cada victoria">
-              <span class="btn-main">🎮 ARCADE</span>
-              <span class="btn-sub">6 combates · mejoras</span>
-            </button>
             <button id="btn-city" class="btn btn-city" type="button" aria-label="Ir a la ciudad: casa, restaurante, gimnasio, tienda y edificio Familia Fight">
               <span class="btn-main">🏙️ CIUDAD</span>
               <span class="btn-sub">casa · comer · gym · tienda · Fight</span>
+            </button>
+            <button id="btn-install-app" class="btn btn-install hidden" type="button">
+              <span class="btn-main">📲 Añadir a pantalla de inicio</span>
             </button>
           </div>
           <details id="howto" class="howto">
@@ -318,10 +384,10 @@
               <p><b>Esquive:</b> pulsa <b>🌀 ESQUIVE</b> (o <b>Shift</b> en teclado) para dar una <b>vuelta completa</b> y esquivar el golpe mientras giras. Además, <b>solo el puñetazo</b> se puede cancelar con esquive a la vez (para esquivar justo después de lanzarlo).</p>
               <p><b>Tu cuenta:</b> la primera vez que abres el juego se crea tu cuenta automáticamente y se guarda para siempre en este dispositivo con todo lo que haces (skin, ciudad, liga, monedas, objetos y carrera). Desde el botón <b>TU CUENTA</b> de arriba a la izquierda de Inicio puedes cambiar tu nombre, tu skin y tu país (el país es obligatorio al crear tu propia cuenta) o <b>borrar la cuenta</b> (con confirmación: se borra todo y se empieza de cero con una cuenta nueva). En <b>Tu cuenta</b> solo sale tu cuenta, nunca las cuentas de otras personas. En la <b>Casa</b> de la ciudad tu personaje entra en su habitación gamer (con tele, PS5 y escritorio de streaming), se tumba en la cama, duerme unos segundos y vuelve a salir. Siempre juegas con la skin de tu cuenta: en <b>1 JUGADOR</b> el rival sale al azar (puedes sortear otro con 🎲) y en <b>2 JUGADORES</b> P2 elige su skin.</p>
               <p><b>Online 1 vs 1:</b> pulsa <b>🌐 ONLINE</b> en Inicio. Crea una sala y comparte el <b>código de 4 letras</b> (o únete con el que te den). Cada uno juega con la skin de su cuenta, el creador elige escenario y, cuando ambos pulsáis <b>¡LISTO!</b>, empieza el combate. El mismo joystick y botones táctiles.</p>
-              <p><b>Ciudad:</b> pulsa <b>🏙️ CIUDAD</b> en Inicio. La <b>Casa</b> (y el <b>Hotel</b> en Miami) está cerrada hasta que el <b>móvil</b> te avise a las 21:00: entonces podrás entrar y dormir hasta las 07:00 con la energía al máximo. Si no duermes tras el aviso, al cruzar las 07:00 o empezar una pelea de noche quedas <b>🥱 desvelado</b> (−20 % de daño) hasta dormir. Al salir de casa tu personaje cruza la calle caminando hasta el <b>Restaurante</b> y entra directo: se sienta a la mesa, el camarero le trae el menú diario («Aquí tienes tu menú diario.»), tú controlas la comida dándole mordiscos (botón 🍔 ¡Ñam! o ESPACIO/ENTER/J/K) hasta acabártelo y se va sin pagar: llenas la energía al 100% y pasa 1 hora. Después de salir del restaurante vuelve a cruzar la calle caminando hasta el <b>Gimnasio</b>, donde entras con tu botella de agua y controlas tú los ejercicios (mancuernas, dominadas, cinta de correr y pesas: −20 energía, 2 h) para ganar fuerza (+5 % de daño por nivel, máx. 10) y volver a la ciudad. En el paseo el personaje <b>esquiva a la gente y los objetos</b> de la acera. En la ciudad puedes cambiar el <b>estilo de tu habitación</b> (🛏️ clásica gamer o 🎀 aesthetic con espejo y maquillaje). La <b>Tienda</b> tiene cajera y 18 objetos: 6 poderes y 6 equipaciones de un solo uso por pelea (teclas Q/E o botones táctiles) y 6 bailes de victoria con dibujos de superpoderes y música propia; gana monedas con cada victoria fuera de la Liga (+5 $). El <b>Edificio Fight</b> vuelve a esta pantalla inicial. El reloj de la ciudad avanza solo (en la ciudad y en Inicio) y el móvil avisa a las 21:00. <b>Cada lucha terminada te baja 1 de fuerza</b> (mínimo 0) <b>y 15 de energía extra</b>: entrena, come y descansa entre luchas.</p>
+              <p><b>Ciudad:</b> pulsa <b>🏙️ CIUDAD</b> en Inicio. La <b>Casa</b> (y el <b>Hotel</b> en Miami) está cerrada hasta que el <b>móvil</b> te avise a las 21:00: entonces podrás entrar y dormir hasta las 07:00 con la energía al máximo. Si no duermes tras el aviso, al cruzar las 07:00 o empezar una pelea de noche quedas <b>🥱 desvelado</b> (−20 % de daño) hasta dormir. Al salir de casa tu personaje cruza la calle caminando hasta el <b>Restaurante</b> y entra directo: se sienta a la mesa, el camarero le trae el menú diario («Aquí tienes tu menú diario.»), tú controlas la comida dándole mordiscos (botón 🍔 ¡Ñam! o ESPACIO/ENTER/J/K) hasta acabártelo y se va sin pagar: llenas la energía al 100% y pasa 1 hora. Después de salir del restaurante vuelve a cruzar la calle caminando hasta el <b>Gimnasio</b>, donde entras con tu botella de agua y controlas tú los ejercicios (mancuernas, dominadas, cinta de correr y pesas: −20 energía, 2 h) para ganar fuerza (+5 % de daño por nivel, máx. 10) y volver a la ciudad. En el paseo el personaje <b>esquiva a la gente y los objetos</b> de la acera. En Ciudad Familia puedes cambiar el <b>estilo de tu habitación</b> (🛏️ clásica gamer o 🎀 aesthetic con espejo y maquillaje); la suite del hotel de Miami Fight es siempre la clásica de lujo. La <b>Tienda</b> tiene cajera y 18 objetos: 6 poderes y 6 equipaciones de un solo uso por pelea (teclas Q/E o botones táctiles) y 6 bailes de victoria con dibujos de superpoderes y música propia; gana monedas con cada victoria fuera de la Liga (+5 $). El <b>Edificio Fight</b> vuelve a esta pantalla inicial. El reloj de la ciudad avanza solo (en la ciudad y en Inicio) y el móvil avisa a las 21:00. <b>Cada lucha terminada te baja 1 de fuerza</b> (mínimo 0) <b>y 15 de energía extra</b>: entrena, come y descansa entre luchas.</p>
               <p><b>Carrera de luchador:</b> pulsa <b>🥊 CARRERA</b> en Inicio. Tu luchador empieza en el <b>Barrio</b> y sube por 5 circuitos (Barrio, Gimnasio, Templo, Gira Mundial y Leyenda) con 3 contratos cada uno: gana combates para conseguir <b>fans</b>, <b>bolsas de dinero</b> y el <b>cinturón</b> de cada circuito, mientras entrenas en la ciudad para cumplir el requisito de fuerza de los contratos más duros. Al ganar los 15 contratos te conviertes en <b>Campeón de Leyenda</b> y desbloqueas las <b>defensas del cinturón</b>.</p>
               <p><b>Modo libre:</b> en <b>1 JUGADOR</b>, en la pantalla VS pulsa abajo <b>🕊️ Libre</b> para combatir sin energía, fuerza, desvelo, objetos ni desgaste de ciudad (los botones de Inicio muestran «libre» abajo). En <b>2 JUGADORES</b> y <b>ONLINE</b> el combate ya es siempre libre y se indica abajo.</p>
-              <p><b>Liga y Miami Fight:</b> pulsa <b>🏆 LIGA</b> y luego <b>EMPEZAR LIGA</b>: elige el nombre de tu equipo y aparecen los 10 equipos (el tuyo y 9 inventados). Se juegan <b>9 jornadas</b> todos contra todos en el <b>Gran Pabellón</b> (estadio exclusivo de la liga): cada jornada juegas tu combate contra un equipo rival (vs CPU) y los otros 4 resultados se simulan. <b>A Miami Fight solo se viaja al empezar la liga</b>: al poner el nombre de tu equipo, tu personaje se va al aeropuerto y el viaje se ve en una <b>escena cinematográfica en avión</b> (despegue, crucero sobre las nubes y aterrizaje; se puede saltar con Saltar ⏭). Vive en <b>Miami Fight hasta que acaba la liga</b>: allí tiene <b>Hotel de lujo</b> (descansar o dormir; al salir de la suite se va directamente al <b>gym del hotel</b> (interior de lujo con máquinas doradas, vistas al mar, sauna, toallas y araña), y del gym al <b>restaurante de lujo</b> a comer, y de ahí de vuelta a la ciudad), <b>Restaurante de lujo</b> (comer el menú diario) y el <b>Pabellón</b>, que es el <b>Gran Pabellón</b> de la Liga (donde ves la clasificación y juegas tu jornada de la Liga). Mientras la liga está en curso el Aeropuerto de Miami Fight no deja volver; al terminar las 9 jornadas puedes coger el avión de vuelta a Ciudad Familia o pulsar <b>🔄 NUEVA LIGA</b> para jugarla otra vez (todas las veces que quieras: cada liga nueva te vuelve a llevar al aeropuerto y a Miami Fight). En el Aeropuerto de Ciudad Familia, si no tienes liga en curso, el botón te lleva a empezar la Liga. Tu progreso y el nombre se guardan en el navegador.</p>
+              <p><b>Liga y Miami Fight:</b> pulsa <b>🏆 LIGA</b> y luego <b>EMPEZAR LIGA</b>: elige el nombre de tu equipo y aparecen los 10 equipos, cada uno de un país diferente (el tuyo y 9 rivales internacionales). Se juegan <b>9 jornadas</b> todos contra todos en el <b>Gran Pabellón</b> (estadio exclusivo de la liga): cada jornada juegas tu combate contra un equipo rival (vs CPU) y los otros 4 resultados se simulan. <b>A Miami Fight solo se viaja al empezar la liga</b>: al poner el nombre de tu equipo, tu personaje se va al aeropuerto y el viaje se ve en una <b>escena cinematográfica en avión</b> (despegue, crucero sobre las nubes y aterrizaje; se puede saltar con Saltar ⏭). Vive en <b>Miami Fight hasta que acaba la liga</b>: allí tiene <b>Hotel de lujo</b> (descansar o dormir; al salir de la suite se va directamente al <b>gym del hotel</b> (interior de lujo con máquinas doradas, vistas al mar, sauna, toallas y araña), y del gym al <b>restaurante de lujo</b> a comer, y de ahí de vuelta a la ciudad), <b>Restaurante de lujo</b> (comer el menú diario) y el <b>Pabellón</b>, que es el <b>Gran Pabellón</b> de la Liga (donde ves la clasificación y juegas tu jornada de la Liga). Mientras la liga está en curso el Aeropuerto de Miami Fight no deja volver; al terminar las 9 jornadas puedes coger el avión de vuelta a Ciudad Familia o pulsar <b>🔄 NUEVA LIGA</b> para jugarla otra vez (todas las veces que quieras: cada liga nueva te vuelve a llevar al aeropuerto y a Miami Fight). En el Aeropuerto de Ciudad Familia, si no tienes liga en curso, el botón te lleva a empezar la Liga. Tu progreso y el nombre se guardan en el navegador.</p>
               <p><b>Teclado (controles clásicos):</b> ← → mover · ↑ saltar · ↓ agacharse · J o F puñetazo · K o G patada · L o H bloquear · <b>R agarrar</b> · <b>T trampa</b> (Chispa) · Q/E objetos de la tienda · <b>Shift esquivar</b> (o A D · W · S · F G H · R · T · Shift).</p>
               <p><b>Controles a tu gusto:</b> pulsa el botón <b>🎮</b> arriba a la derecha en Inicio para abrir <b>Controles</b>. Puedes usar los <b>Clásicos</b> (por defecto), el preset <b>Ratón</b> (<b>clic izquierdo = patada</b>, <b>clic derecho = puñetazo</b>, <b>coma (,) = agarre</b>) o pulsar cualquier control y asignarle la tecla o botón del ratón que quieras. Se guarda en el dispositivo.</p>
               <p>En 2 jugadores: <b>P1</b> A D · W saltar · S agachar · F puñetazo · G patada · R agarrar · H bloquear · T trampa · Q/E objetos · Shift izq. esquivar &nbsp;|&nbsp; <b>P2</b> ← → · ↑ saltar · ↓ agachar · J puñetazo · K patada · L bloquear · U agarrar · O trampa · Shift der. esquivar. (P1 puede usar otro esquema con 🎮 Controles).</p>
@@ -331,12 +397,10 @@
               <p>Gana 2 rondas. El bloqueo reduce el daño (chip) pero gasta guardia; si te bloquean un ataque quedas desbalanceado y el rival te castiga con +25 % de daño.</p>
               <p><b>Rangos:</b> fuera de la liga (1 Jugador vs CPU, 2 Jugadores y Online; los combates de liga no cuentan) cada <b>victoria suma +1 punto</b> y cada <b>derrota resta −1</b> (sin bajar de 0). Subes de rango cada <b>10 puntos</b>: <b>Novato → Amateur → Profesional → Veterano → Experto → Leyenda → GOAT</b>. Si pierdes y bajas de puntos puedes descender de rango (p. ej. si te faltaban 4 victorias para subir y pierdes, te faltarán 5). Tu rango y su icono salen en tu cuenta y en la pantalla de resultado.</p>
               <p><b>Racha y reto diario:</b> en Inicio y en el resultado ves tu <b>racha de victorias</b> y el <b>reto diario</b>: gana 2 o 3 combates fuera de la Liga en el día para completar el reto y reclamar <b>+15 $</b> desde Inicio. Tu racha se corta al perder, pero tu mejor racha queda guardada en tu cuenta. El <b>siguiente hito</b> (reto diario, siguiente rango o próxima racha) siempre está a la vista.</p>
-              <p><b>Modo Arcade «Camino al Cinturón»:</b> pulsa <b>🎮 ARCADE</b> en Inicio para encadenar <b>6 combates</b> en escenarios distintos (Barrio, Playa, Templo, Coliseo, Luna y Gran Final) con rivales cada vez más fuertes, sin ciudad ni desgaste. Tras cada victoria eliges <b>1 de 3 mejoras</b> (más daño, vida, robo de vida, crítico, golpes que atraviesan bloqueo, escudo o furia inicial) que se acumulan en la run y se aplican a las siguientes peleas. La Gran Final se juega con música épica. Al perder o completar la run verás tu <b>nota de pelea (S/A/B/C)</b>, puntuación, mejor combo y tus marcas guardadas; completar la run da <b>+25 $</b> extra. Pulsa <b>1, 2 o 3</b> para elegir mejora.</p>
               <p><b>Ajustes y accesibilidad:</b> pulsa el botón <b>⚙️</b> arriba a la derecha en Inicio para activar la <b>interfaz sobria</b> (paneles oscuros de torneo sin tanto color pastel), el <b>texto grande</b>, <b>reducir movimiento</b> (menos animaciones y sacudidas de cámara) y los <b>volúmenes</b> de música y efectos. Si ya sabes jugar, en el tutorial pulsa <b>⚡ Práctica</b> para saltar directamente a la práctica del primer combate.</p>
               <div id="howto-ranks" class="howto-ranks" aria-label="Rangos por victorias"></div>
             </div>
           </details>
-          <div class="title-copy">v0.7 · cuenta única, carrera, ciudad 3D, tienda, liga, online 1v1 y ajustes de accesibilidad</div>
         </div>
 
         <button id="btn-profile" class="profile-chip" type="button" aria-label="Abrir tu cuenta">
@@ -348,19 +412,6 @@
           </span>
           <span class="profile-chip-switch">Ver ▾</span>
         </button>
-        <div id="title-rank" class="title-rank hidden" aria-label="Progreso de rango">
-          <span id="title-rank-ico" class="rank-ico title-rank-ico" aria-hidden="true"></span>
-          <div class="title-rank-body">
-            <div class="title-rank-row">
-              <span id="title-rank-name" class="title-rank-name">Novato</span>
-              <span id="title-rank-left" class="title-rank-left">Faltan 10 partidos para Amateur</span>
-            </div>
-            <div id="title-rank-bar" class="title-rank-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
-              <div id="title-rank-fill" class="title-rank-fill"></div>
-            </div>
-            <div id="title-rank-sub" class="title-rank-sub">0 de 10 · 0 pts de rango</div>
-          </div>
-        </div>
         <div id="title-loop" class="title-loop hidden" aria-live="polite" aria-label="Racha y reto diario">
           <div class="title-loop-row">
             <span id="title-loop-streak" class="title-loop-streak">🔥 Empieza tu racha</span>
@@ -371,9 +422,6 @@
         </div>
         <button id="btn-settings-title" class="icon-btn settings-btn" aria-label="Ajustes de accesibilidad y sonido" title="Ajustes: interfaz sobria, texto grande, reducir movimiento y volumen">
           <span aria-hidden="true">⚙️</span>
-        </button>
-        <button id="btn-controls-title" class="icon-btn ctrl-btn" aria-label="Controles" title="Controles: clásicos, ratón o personalizados">
-          <span aria-hidden="true">🎮</span>
         </button>
         <button id="btn-sound-title" class="icon-btn sound-btn" aria-label="Sonido">🔊</button>
         <button id="btn-fs-title" class="icon-btn fs-btn" aria-label="Pantalla completa" title="Pantalla completa">
@@ -389,7 +437,7 @@
           </svg>
         </button>
         <div id="ios-tip" class="ios-tip hidden" role="note">
-          📲 <span><b>iPhone:</b> Compartir → «Añadir a pantalla de inicio» para jugar a pantalla completa sin barras.</span>
+          <span id="ios-tip-text">📲 <b>iPhone:</b> Compartir → «Añadir a pantalla de inicio» para jugar a pantalla completa sin barras.</span>
           <button id="btn-ios-tip-close" class="ios-tip-close" aria-label="Cerrar aviso">✕</button>
         </div>
         <!-- Emotes / bailes de celebración comprados en la tienda: también en la pantalla inicial -->
@@ -411,6 +459,20 @@
           <div class="select-title-wrap">
             <div class="kicker" id="select-mode-label">1 JUGADOR · VS CPU</div>
             <h2 class="select-title" id="select-title">¡A LUCHAR!</h2>
+            <!-- Barra de rango: solo visible al entrar en 1 JUGADOR o 2 JUGADORES, debajo del título -->
+            <div id="title-rank" class="title-rank hidden" aria-label="Progreso de rango">
+              <span id="title-rank-ico" class="rank-ico title-rank-ico" aria-hidden="true"></span>
+              <div class="title-rank-body">
+                <div class="title-rank-row">
+                  <span id="title-rank-name" class="title-rank-name">Novato</span>
+                  <span id="title-rank-left" class="title-rank-left">Faltan 10 partidos para Amateur</span>
+                </div>
+                <div id="title-rank-bar" class="title-rank-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                  <div id="title-rank-fill" class="title-rank-fill"></div>
+                </div>
+                <div id="title-rank-sub" class="title-rank-sub">0 de 10 · 0 pts de rango</div>
+              </div>
+            </div>
           </div>
           <div class="vs-head-profile" id="vs-head-profile">
             <span class="vs-head-face" id="vs-head-face"></span>
@@ -483,6 +545,10 @@
               <div id="online-notice" class="online-notice hidden" role="status"></div>
             </div>
             <div class="online-entry-actions">
+              <button id="btn-online-quick" class="btn btn-online btn-lg" type="button">
+                <span class="btn-main">🎯 PARTIDA RÁPIDA</span>
+                <span class="btn-sub">busca rival al instante</span>
+              </button>
               <button id="btn-online-create" class="btn btn-primary btn-lg" type="button">
                 <span class="btn-main">➕ CREAR SALA</span>
                 <span class="btn-sub">te dan un código para compartir</span>
@@ -514,7 +580,10 @@
             <div class="online-code-card">
               <div class="online-code-label">CÓDIGO DE SALA</div>
               <div class="online-code" id="online-code">····</div>
-              <button id="btn-online-copy" class="btn btn-ghost btn-copy" type="button">📋 Copiar</button>
+              <div class="online-code-actions">
+                <button id="btn-online-copy" class="btn btn-ghost btn-copy" type="button">📋 Copiar</button>
+                <button id="btn-online-share" class="btn btn-ghost btn-copy" type="button" title="Compartir enlace de invitación">🔗 Compartir</button>
+              </div>
             </div>
             <div class="online-status-wrap">
               <div class="online-room-status" id="online-room-status">Conectando…</div>
@@ -896,6 +965,7 @@
           <p class="training-result-goal" id="training-result-goal">…</p>
           <div class="training-result-metric" id="training-result-metric">…</div>
           <div class="training-result-record" id="training-result-record">…</div>
+          <div class="training-result-record training-result-reward hidden" id="training-result-reward"></div>
           <div class="training-result-actions">
             <button type="button" id="btn-training-retry" class="btn btn-primary btn-lg">🔁 Reintentar</button>
             <button type="button" id="btn-training-list" class="btn btn-secondary btn-lg">🎯 Ver entrenamiento</button>
@@ -911,7 +981,7 @@
             <button id="btn-league-back" class="btn btn-ghost" type="button">← Inicio</button>
           </div>
           <div class="select-title-wrap">
-            <div class="kicker" id="league-kicker">CAMPEONATO · 10 EQUIPOS · 9 JORNADAS</div>
+            <div class="kicker" id="league-kicker">CAMPEONATO · 10 EQUIPOS · 10 PAÍSES · 9 JORNADAS</div>
             <h2 class="select-title" id="league-title">LIGA FAMILIA FIGHT</h2>
           </div>
           <div class="league-head-side league-head-right">
@@ -921,13 +991,14 @@
         <div id="league-intro" class="league-intro hidden">
           <div class="league-intro-card">
             <div class="league-intro-crest" aria-hidden="true">🏆</div>
-            <div class="league-intro-kicker">10 EQUIPOS · 9 JORNADAS · TE MUDAS A MIAMI FIGHT</div>
+            <div class="league-intro-kicker">10 EQUIPOS DE 10 PAÍSES · 9 JORNADAS · TE MUDAS A MIAMI FIGHT</div>
             <h3 class="league-intro-title">CREA TU EQUIPO Y JUEGA LA LIGA</h3>
             <p class="league-intro-text">
               Ponle nombre a tu equipo y tu personaje se irá al aeropuerto para mudarse a <b>Miami Fight</b>, donde
-              vivirá hasta que acabe la liga. Allí podrás descansar en el hotel, comer, entrenar y jugar tus 9
-              combates en el Gran Pabellón. Los otros 4 partidos de cada jornada se juegan solos. Al terminar podrás
-              volver a Ciudad Familia o empezar una nueva liga tantas veces como quieras.
+              vivirá hasta que acabe la liga. Cada uno de los 10 luchadores viene de un país diferente. Allí podrás
+              descansar en el hotel, comer, entrenar y jugar tus 9 combates en el Gran Pabellón. Los otros 4 partidos
+              de cada jornada se juegan solos. Al terminar podrás volver a Ciudad Familia o empezar una nueva liga
+              tantas veces como quieras.
             </p>
             <div id="league-start-step" class="league-start-step">
               <button id="btn-league-start" class="btn btn-primary btn-xl" type="button">
@@ -979,6 +1050,27 @@
             </div>
           </div>
         </div>
+
+        <!-- Ceremonia cinematográfica: el comisionado entrega el trofeo de campeón -->
+        <div id="league-ceremony" class="league-ceremony hidden" role="dialog" aria-modal="true" aria-labelledby="league-ceremony-title">
+          <div class="ceremony-bar top" aria-hidden="true"></div>
+          <div class="ceremony-bar bottom" aria-hidden="true"></div>
+          <div class="ceremony-vignette" aria-hidden="true"></div>
+          <div class="ceremony-glow" aria-hidden="true"></div>
+          <div class="ceremony-head">
+            <div class="house-chip">
+              <span class="house-chip-ico" aria-hidden="true">🏆</span>
+              <span class="house-chip-name" id="league-ceremony-chip">Ceremonia del trofeo</span>
+            </div>
+            <button type="button" id="btn-ceremony-skip" class="btn btn-ghost house-skip">Saltar ⏭</button>
+          </div>
+          <div class="ceremony-copy">
+            <div class="ceremony-kicker">🏆 GRAN PABELLÓN · CEREMONIA DE CAMPEÓN</div>
+            <h3 id="league-ceremony-title" class="ceremony-title">¡CAMPEÓN DE LA LIGA!</h3>
+            <p id="league-ceremony-caption" class="ceremony-caption">El comisionado del Gran Pabellón te entrega el trofeo de campeón…</p>
+            <div class="ceremony-progress" aria-hidden="true"><i id="league-ceremony-progress"></i></div>
+          </div>
+        </div>
       </section>
 
       <!-- ===================== HUD DE COMBATE ===================== -->
@@ -1009,6 +1101,7 @@
           <div class="timer-box">
             <div class="timer-round" id="hud-round">RONDA 1</div>
             <div class="timer-num" id="hud-timer">45</div>
+            <div id="hud-online-net" class="online-net hud-online-net hidden" role="status">● Conectando…</div>
           </div>
 
           <div class="fighter-panel p2">
@@ -1034,7 +1127,7 @@
 
         <div id="hud-league" class="hud-league hidden">🏆 LIGA · JORNADA 1/9 · vs RIVAL</div>
         <div id="hud-career" class="hud-career hidden">🥊 CARRERA · CONTRATO · vs RIVAL</div>
-        <div id="hud-arcade" class="hud-arcade hidden">🎮 ARCADE · PELEA 1/6 · vs RIVAL</div>
+        <div id="online-fight-status" class="online-fight-status hidden" role="status" aria-live="polite"></div>
         <div id="commentary" class="commentary" role="status" aria-live="polite">
           <span class="commentary-tag">🎙️ Comentarista</span>
           <span id="commentary-text" class="commentary-text"></span>
@@ -1175,19 +1268,7 @@
     </div>
 
 
-  <!-- ===================== MODO ARCADE: MEJORAS ENTRE COMBATES Y RESUMEN DE LA RUN ===================== -->
-  <div id="arcade-overlay" class="arcade-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="arcade-title">
-    <div class="arcade-card">
-      <div class="arcade-kicker" id="arcade-kicker">CAMINO AL CINTURÓN</div>
-      <h3 class="arcade-title" id="arcade-title">…</h3>
-      <p class="arcade-sub" id="arcade-sub"></p>
-      <div class="arcade-meta" id="arcade-meta"></div>
-      <div class="arcade-body" id="arcade-body"></div>
-      <div class="arcade-actions" id="arcade-actions"></div>
-    </div>
-  </div>
-
-  <!-- ===================== AJUSTES DE ACCESIBILIDAD, CONFORT Y VOLUMEN ===================== -->
+  <!-- ===================== AJUSTES DE ACCESIBILIDAD, CONFORT, VOLUMEN Y CONTROLES ===================== -->
   <div id="settings-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="settings-card">
       <div class="settings-head">
@@ -1198,8 +1279,8 @@
         <button type="button" id="btn-settings-close" class="city-panel-close" aria-label="Cerrar">✕</button>
       </div>
       <p class="settings-sub" id="settings-sub">
-        Idioma, calidad gráfica, contraste, interfaz sobria, texto, movimiento y volumen. Se aplica al instante en este
-        dispositivo y no cambia tu cuenta ni tu progreso.
+        Idioma, calidad gráfica, contraste, interfaz sobria, texto, movimiento, volumen y controles. Se aplica al
+        instante en este dispositivo y no cambia tu cuenta ni tu progreso.
       </p>
       <div class="settings-list">
         <label class="settings-row" for="set-language">
@@ -1271,43 +1352,30 @@
             <span class="settings-range-val" id="set-sfx-val">90%</span>
           </span>
         </label>
+
+        <!-- Controles: clásicos por defecto, preset ratón o personalizados -->
+        <h4 class="settings-section-head" id="settings-controls-title">🎮 Controles</h4>
+        <p class="controls-sub" id="settings-controls-sub">
+          Por defecto están los controles clásicos de siempre (F puñetazo · G patada · R agarre). Elige el estilo Ratón
+          (clic izquierdo patada · clic derecho puñetazo · coma agarre) o pulsa cualquier control para cambiarlo por la
+          tecla o botón del ratón que quieras. Se guarda en este dispositivo.
+        </p>
+        <div class="controls-presets">
+          <button type="button" id="btn-controls-classic" class="btn btn-secondary controls-preset-btn">⌨️ Clásicos</button>
+          <button type="button" id="btn-controls-mouse" class="btn btn-secondary controls-preset-btn">🖱️ Ratón</button>
+          <span id="controls-active-preset" class="controls-active">Activo: Clásicos</span>
+        </div>
+        <div id="controls-list" class="controls-list"></div>
+        <span class="controls-note">P2 en 2 jugadores: ← → · ↑ · ↓ · J puñetazo · K patada · L bloq · U agarre · O trampa · Shift der.</span>
+      </div>
+      <div id="controls-listening" class="controls-listening hidden" role="status" aria-live="polite">
+        <span id="controls-listening-text">Pulsa una tecla o haz clic…</span>
+        <button type="button" id="btn-controls-cancel" class="btn btn-ghost controls-cancel-btn">Cancelar</button>
       </div>
       <div class="settings-foot">
         <span class="settings-foot-note" id="settings-foot-note">Se aplican al instante. Puedes restablecer los valores por defecto cuando quieras.</span>
         <button type="button" id="btn-settings-reset" class="btn btn-secondary">Restablecer</button>
         <button type="button" id="btn-settings-done" class="btn btn-primary">Hecho</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== AJUSTES DE CONTROLES (CLÁSICOS / RATÓN / PERSONALIZADOS) ===================== -->
-  <div id="controls-modal" class="controls-modal hidden" role="dialog" aria-modal="true" aria-labelledby="controls-title">
-    <div class="controls-card">
-      <div class="controls-head">
-        <div>
-          <div class="kicker">AJUSTES DEL DISPOSITIVO</div>
-          <h3 id="controls-title" class="controls-title">CONTROLES</h3>
-        </div>
-        <button type="button" id="btn-controls-close" class="city-panel-close" aria-label="Cerrar">✕</button>
-      </div>
-      <p class="controls-sub">
-        Por defecto están los controles clásicos de siempre (F puñetazo · G patada · R agarre). Elige el estilo Ratón
-        (clic izquierdo patada · clic derecho puñetazo · coma agarre) o pulsa cualquier control para cambiarlo por la
-        tecla o botón del ratón que quieras. Se guarda en este dispositivo.
-      </p>
-      <div class="controls-presets">
-        <button type="button" id="btn-controls-classic" class="btn btn-secondary controls-preset-btn">⌨️ Clásicos</button>
-        <button type="button" id="btn-controls-mouse" class="btn btn-secondary controls-preset-btn">🖱️ Ratón</button>
-        <span id="controls-active-preset" class="controls-active">Activo: Clásicos</span>
-      </div>
-      <div id="controls-list" class="controls-list"></div>
-      <div id="controls-listening" class="controls-listening hidden" role="status" aria-live="polite">
-        <span id="controls-listening-text">Pulsa una tecla o haz clic…</span>
-        <button type="button" id="btn-controls-cancel" class="btn btn-ghost controls-cancel-btn">Cancelar</button>
-      </div>
-      <div class="controls-foot">
-        <span class="controls-note">P2 en 2 jugadores: ← → · ↑ · ↓ · J puñetazo · K patada · L bloq · U agarre · O trampa · Shift der.</span>
-        <button type="button" id="btn-controls-done" class="btn btn-primary btn-lg">✅ Listo</button>
       </div>
     </div>
   </div>
